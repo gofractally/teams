@@ -1044,3 +1044,15 @@ input[data-form-type="other"]::-webkit-contacts-auto-fill-button {
 #git-peek ol { margin: 0; padding: 0; list-style: none; }
 #git-peek li { display: flex; align-items: baseline; gap: 12px; padding: 13px 0; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }
 #git-peek code { color: var(--dim); font-size: 13px; }
+
+/* ---- a touch screen wider than that (a phone on its side): a phone's browser zooms the whole page in when a field
+   whose text is under 16 px takes the caret, so the fields have the narrow screen's size there too; a desk with a
+   mouse keeps the root's 15 px ---- */
+@media (pointer: coarse) {
+    .composer textarea,
+    .card input:not([type="checkbox"]),
+    .card select,
+    .card textarea {
+        font-size: 16px;
+    }
+}
