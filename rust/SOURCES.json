@@ -1,0 +1,121 @@
+{
+  "format": 1,
+  "source": "https://github.com/gofractally/psibase",
+  "account": "teamlab",
+  "files": {
+    "rust/teamlab/src/lib.rs": {
+      "source": "packages/user/Teams/service/src/lib.rs",
+      "upstreamSha256": "6f0dbac75bd36a5cd4455fb1821652e67043d274864ef2768c9cd1e5ba8acddd",
+      "sha256": "0e2eccfd9c206681926fba1724207c636e547fd166f0571858ee49080a79e4f4"
+    },
+    "rust/teamlab/src/tests.rs": {
+      "source": "packages/user/Teams/service/src/tests.rs",
+      "upstreamSha256": "04cf2267252bded5073ec320b86ee90fadc1caea8f6c803d2b3ac2dc09ab5b81",
+      "sha256": "04cf2267252bded5073ec320b86ee90fadc1caea8f6c803d2b3ac2dc09ab5b81"
+    },
+    "rust/teams-client-api/src/lib.rs": {
+      "source": "packages/user/Teams/client-plugin/api/src/lib.rs",
+      "upstreamSha256": "20b25cd19b97393f32829d06c5976a2fdd814563c5e997744bf240cc0be7a8bc",
+      "sha256": "231f5886a5b030c6b461ee5a29c3a8df4fb190c9e37a05b4e4ddc9e8cec8a7b7"
+    },
+    "rust/teams-client-api/src/typed.rs": {
+      "source": "packages/user/Teams/client-plugin/api/src/typed.rs",
+      "upstreamSha256": "acf92c7ccdc6f1c33e0331b8ea096a22c5a21e76b9999cbc9b20eb2571268daa",
+      "sha256": "acf92c7ccdc6f1c33e0331b8ea096a22c5a21e76b9999cbc9b20eb2571268daa"
+    },
+    "rust/teams-cli-view/src/lib.rs": {
+      "source": "packages/user/Teams/cli-view/src/lib.rs",
+      "upstreamSha256": "2ea98ee6f03c090b1c356add03c819c730c0790df51cc416797b469033d2fde5",
+      "sha256": "2ea98ee6f03c090b1c356add03c819c730c0790df51cc416797b469033d2fde5"
+    },
+    "rust/psibase_app_keys/src/ask.rs": {
+      "source": "rust/psibase_app_keys/src/ask.rs",
+      "upstreamSha256": "262b09d0148f3888b88e99b854197bf4a25d36bb66b7042335906b02208747fe",
+      "sha256": "262b09d0148f3888b88e99b854197bf4a25d36bb66b7042335906b02208747fe"
+    },
+    "rust/psibase_app_keys/src/extension.rs": {
+      "source": "rust/psibase_app_keys/src/extension.rs",
+      "upstreamSha256": "0c91b4976fbb08b9afe159586b36a6f226f6e22447193e874f126f21e126323f",
+      "sha256": "0c91b4976fbb08b9afe159586b36a6f226f6e22447193e874f126f21e126323f"
+    },
+    "rust/psibase_app_keys/src/lib.rs": {
+      "source": "rust/psibase_app_keys/src/lib.rs",
+      "upstreamSha256": "1910c7e98602ce84f77b8f15c6f361624191cc8d54feec656381ba47c23017d8",
+      "sha256": "1910c7e98602ce84f77b8f15c6f361624191cc8d54feec656381ba47c23017d8"
+    },
+    "rust/xfiles-client-api/src/lib.rs": {
+      "source": "packages/local/XFiles/client/api/src/lib.rs",
+      "upstreamSha256": "62fa010d2c6b9a4ac1f90a785451ab9a0a15f12f1529562ad52e15ae664137fd",
+      "sha256": "62fa010d2c6b9a4ac1f90a785451ab9a0a15f12f1529562ad52e15ae664137fd"
+    },
+    "rust/ipfs-client-api/src/apps.rs": {
+      "source": "packages/user/Ipfs/client-plugin/api/src/apps.rs",
+      "upstreamSha256": "eac1067a5a1fdb8964e27ca504b0ef81b3edd48a05a23cc96f1d00b7d02035bc",
+      "sha256": "eac1067a5a1fdb8964e27ca504b0ef81b3edd48a05a23cc96f1d00b7d02035bc"
+    },
+    "rust/ipfs-client-api/src/hosts.rs": {
+      "source": "packages/user/Ipfs/client-plugin/api/src/hosts.rs",
+      "upstreamSha256": "464be1c5c4b00975e388d9a722c5b0c074377ec9f4207f190984a8c5342ddd7d",
+      "sha256": "464be1c5c4b00975e388d9a722c5b0c074377ec9f4207f190984a8c5342ddd7d"
+    },
+    "rust/ipfs-client-api/src/lib.rs": {
+      "source": "packages/user/Ipfs/client-plugin/api/src/lib.rs",
+      "upstreamSha256": "cba152fef8e7b6cfafc67e9d93898de7e317bd544e8873e6fd9101bb36ab1383",
+      "sha256": "cba152fef8e7b6cfafc67e9d93898de7e317bd544e8873e6fd9101bb36ab1383"
+    },
+    "rust/ipfs-client-api/src/local.rs": {
+      "source": "packages/user/Ipfs/client-plugin/api/src/local.rs",
+      "upstreamSha256": "2c4a1a4369aa8c6adcf7b3b84c2ad41d459a162cd31ea2773f1298767bd331fe",
+      "sha256": "2c4a1a4369aa8c6adcf7b3b84c2ad41d459a162cd31ea2773f1298767bd331fe"
+    },
+    "rust/key-roots-client-api/src/lib.rs": {
+      "source": "packages/user/KeyRoots/client-plugin/api/src/lib.rs",
+      "upstreamSha256": "d9a2bc516ecaf79ae09437087050266ffc66b7b5e25f28b929ca59d0bc65aa06",
+      "sha256": "d9a2bc516ecaf79ae09437087050266ffc66b7b5e25f28b929ca59d0bc65aa06"
+    },
+    "rust/key-roots-client-api/src/live.rs": {
+      "source": "packages/user/KeyRoots/client-plugin/api/src/live.rs",
+      "upstreamSha256": "484d65a252a39a694752081f9930243474033927b20cc1a0d154796ec35ed681",
+      "sha256": "484d65a252a39a694752081f9930243474033927b20cc1a0d154796ec35ed681"
+    },
+    "rust/key-roots-client-api/schema.bin": {
+      "source": "packages/user/KeyRoots/client-plugin/api/schema.bin",
+      "upstreamSha256": "df73178e1ddaf919445754b781f625fbcc9dbf95453c19d36f8954f851bbf651",
+      "sha256": "df73178e1ddaf919445754b781f625fbcc9dbf95453c19d36f8954f851bbf651"
+    },
+    "rust/profiles-client-api/src/lib.rs": {
+      "source": "packages/user/Profiles/client-plugin/api/src/lib.rs",
+      "upstreamSha256": "e0561ca268666097edc0265ef508f35f38403d5721dba8372f47a1e85677afdd",
+      "sha256": "e0561ca268666097edc0265ef508f35f38403d5721dba8372f47a1e85677afdd"
+    },
+    "rust/profiles-client-api/src/live.rs": {
+      "source": "packages/user/Profiles/client-plugin/api/src/live.rs",
+      "upstreamSha256": "95bb4ddcfaca9a39064b3f70483209c80590f3ec83bb8661afff9e0aa47ca7ec",
+      "sha256": "95bb4ddcfaca9a39064b3f70483209c80590f3ec83bb8661afff9e0aa47ca7ec"
+    },
+    "rust/profiles-client-api/schema.bin": {
+      "source": "packages/user/Profiles/client-plugin/api/schema.bin",
+      "upstreamSha256": "a997c5dcd9c2369e2cf0ca31b89159bc046712e8bdf4113920e25118b3a6b4fc",
+      "sha256": "a997c5dcd9c2369e2cf0ca31b89159bc046712e8bdf4113920e25118b3a6b4fc"
+    },
+    "rust/teams-client-plugin/src/fold.rs": {
+      "source": "packages/user/Teams/client-plugin/src/fold.rs",
+      "upstreamSha256": "1b38a40b2566e88facd856d257402d184d8729cd3aa5cbbe0b93201a998cc4c1",
+      "sha256": "1b38a40b2566e88facd856d257402d184d8729cd3aa5cbbe0b93201a998cc4c1"
+    },
+    "rust/teams-client-plugin/src/lib.rs": {
+      "source": "packages/user/Teams/client-plugin/src/lib.rs",
+      "upstreamSha256": "35f9250d898dbe1853544c5726c73a4a232154d4d865c1a00b2d2f59dd34e5d2",
+      "sha256": "97aaf8c3f5ae9f635ca4be2622386a262dcbd437d75f76aedbac9763e372ae52"
+    },
+    "rust/teams-client-plugin/src/parts.rs": {
+      "source": "packages/user/Teams/client-plugin/src/parts.rs",
+      "upstreamSha256": "0edd8f39cf7cb20ac928648325bb8002fc2e00fe24aadf4312810d4e114744e4",
+      "sha256": "0edd8f39cf7cb20ac928648325bb8002fc2e00fe24aadf4312810d4e114744e4"
+    },
+    "rust/teams-client-plugin/src/github.rs": {
+      "source": "local",
+      "sha256": "86720b9970d73c02897377370d0a6802fa771d3a360c0da9b6a509236254b953"
+    }
+  }
+}

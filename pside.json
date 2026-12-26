@@ -1,0 +1,107 @@
+{
+  "name": "Teams Lab",
+  "format": "units-v1",
+  "entry": "site/js/app.js",
+  "units": [
+    {
+      "name": "teamlab",
+      "root": "rust/teamlab",
+      "role": "service",
+      "dependencies": [
+        "psio",
+        "psibase",
+        "psibase_service",
+        "psibase_macros",
+        "serde",
+        "serde_json",
+        "psibase_user_workspace_hack"
+      ]
+    },
+    {
+      "name": "teams-client-api",
+      "root": "rust/teams-client-api",
+      "role": "library",
+      "dependencies": [
+        "psibase_client_plugin",
+        "psio"
+      ]
+    },
+    {
+      "name": "teams-cli-view",
+      "root": "rust/teams-cli-view",
+      "role": "cli",
+      "dependencies": [
+        "psibase_client_plugin",
+        "psio",
+        "teams-client-api",
+        "ratatui"
+      ]
+    },
+    {
+      "name": "psibase_app_keys",
+      "root": "rust/psibase_app_keys",
+      "role": "library",
+      "dependencies": [
+        "k256",
+        "aes_gcm",
+        "hkdf",
+        "hmac",
+        "sha2"
+      ]
+    },
+    {
+      "name": "xfiles-client-api",
+      "root": "rust/xfiles-client-api",
+      "role": "library",
+      "dependencies": [
+        "psibase_client_plugin",
+        "psio"
+      ]
+    },
+    {
+      "name": "ipfs-client-api",
+      "root": "rust/ipfs-client-api",
+      "role": "library",
+      "dependencies": [
+        "psibase_client_plugin",
+        "psio",
+        "xfiles-client-api",
+        "sha2"
+      ]
+    },
+    {
+      "name": "key-roots-client-api",
+      "root": "rust/key-roots-client-api",
+      "role": "library",
+      "dependencies": [
+        "psibase_client_plugin",
+        "psio",
+        "psibase_app_keys",
+        "psibase_names"
+      ]
+    },
+    {
+      "name": "profiles-client-api",
+      "root": "rust/profiles-client-api",
+      "role": "library",
+      "dependencies": [
+        "psibase_client_plugin",
+        "psio"
+      ]
+    },
+    {
+      "name": "teams-client-plugin",
+      "root": "rust/teams-client-plugin",
+      "role": "plugin",
+      "dependencies": [
+        "psibase_client_plugin",
+        "psio",
+        "teams-client-api",
+        "psibase_app_keys",
+        "ipfs-client-api",
+        "key-roots-client-api",
+        "profiles-client-api"
+      ]
+    }
+  ]
+}

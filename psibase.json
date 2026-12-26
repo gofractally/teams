@@ -1,0 +1,12 @@
+{
+  "account": "teamlab",
+  "site": {
+    "single-page": false,
+    "content-policy": "default-src 'self';script-src 'self';style-src 'self';img-src 'self' data: blob:;font-src 'self';connect-src 'self';frame-src 'none';frame-ancestors 'self' home.{{root}};base-uri 'none';form-action 'self';object-src 'none';manifest-src 'self';"
+  },
+  "dependencies": {
+    "github": {
+      "reason": "Read branches and recent commits in a repository you approve. Optional for team chat."
+    }
+  }
+}

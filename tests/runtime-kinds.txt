@@ -1,0 +1,42 @@
+// From rust/psibase_client_plugin/src/lib.rs, declarations only.
+pub mod kind {
+    pub const PLUGIN: &str = "plugin";
+    pub const DECLINED: &str = "declined";
+    pub const CHAIN: &str = "chain";
+    pub const UNKNOWN_OUTCOME: &str = "unknown-outcome";
+    pub const INSTANCE_ENDED: &str = "instance-ended";
+    pub const NOT_SIGNED_IN: &str = "not-signed-in";
+    pub const HOST: &str = "host";
+    pub const NEEDS_USER: &str = "needs-user";
+    pub const NO_PLACE: &str = "no-place";
+    pub const LOST: &str = "lost";
+    pub const TOO_SLOW: &str = "too-slow";
+    pub const RESET: &str = "reset";
+    pub const REFUSED: &str = "refused";
+    pub const OUT_OF_FUEL: &str = "out-of-fuel";
+    pub const KEY_REPLACED: &str = "key-replaced";
+    pub const NOT_ALLOWED: &str = "not-allowed";
+    pub const VAULT_LOCKED: &str = "vault-locked";
+    pub const VAULT_APART: &str = "vault-apart";
+    pub const OTHER_PASSKEY: &str = "other-passkey";
+    pub const ALL: &[&str] = &[
+        DECLINED,
+        CHAIN,
+        UNKNOWN_OUTCOME,
+        INSTANCE_ENDED,
+        NOT_SIGNED_IN,
+        HOST,
+        NEEDS_USER,
+        NO_PLACE,
+        LOST,
+        TOO_SLOW,
+        RESET,
+        REFUSED,
+        KEY_REPLACED,
+        OUT_OF_FUEL,
+        NOT_ALLOWED,
+        VAULT_LOCKED,
+        VAULT_APART,
+        OTHER_PASSKEY,
+    ];
+}
