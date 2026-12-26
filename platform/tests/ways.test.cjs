@@ -55,7 +55,8 @@ test("the kinds are the runtime's own list", () => {
 });
 
 // ---- the data layer, on a library that records ----
-const layer = readFileSync(join(__dirname, "../..", "../site/js/data.js"), "utf8");
+const layer = readFileSync(join(__dirname, "../..", "../site/js/data.js"), "utf8")
+    .replace('import { privateGitHub } from "./github.js";', 'const privateGitHub = () => () => {};');
 const run = async ({ top, hello, answer, page }) => {
     const asked = { plugins: 0, calls: [], replaced: [], presented: 0, every: 0, frames: 0 };
     const plugin = {
