@@ -36,8 +36,8 @@
 //! membership is. The person's own key never comes here: the vault opens
 //! boxes (`host::app_decap`).
 
-mod github;
 pub mod fold;
+mod github;
 pub mod parts;
 
 pub use teams_client_api as api;

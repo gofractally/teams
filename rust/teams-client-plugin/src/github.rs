@@ -18,10 +18,16 @@ pub(super) fn repository(repo: &str) -> Result<()> {
     me()?;
     if let Some((owner, name)) = repo.split_once('/') {
         if (1..=39).contains(&owner.len())
-            && !owner.starts_with('-') && !owner.ends_with('-')
-            && owner.bytes().all(|c| c.is_ascii_alphanumeric() || c == b'-')
-            && (1..=100).contains(&name.len()) && !matches!(name, "." | "..")
-            && name.bytes().all(|c| c.is_ascii_alphanumeric() || b"._-".contains(&c))
+            && !owner.starts_with('-')
+            && !owner.ends_with('-')
+            && owner
+                .bytes()
+                .all(|c| c.is_ascii_alphanumeric() || c == b'-')
+            && (1..=100).contains(&name.len())
+            && !matches!(name, "." | "..")
+            && name
+                .bytes()
+                .all(|c| c.is_ascii_alphanumeric() || b"._-".contains(&c))
             && !repo.to_ascii_lowercase().contains("github_pat_")
         {
             return Ok(());
@@ -37,7 +43,11 @@ pub(super) async fn read(repo: String, grant: String, sha: String) -> Result<Str
     }
     let operation = if sha.is_empty() {
         r#"{"op":"branches","page":1}"#.to_owned()
-    } else if sha.len() == 40 && sha.bytes().all(|c| c.is_ascii_hexdigit() && !c.is_ascii_uppercase()) {
+    } else if sha.len() == 40
+        && sha
+            .bytes()
+            .all(|c| c.is_ascii_hexdigit() && !c.is_ascii_uppercase())
+    {
         format!(r#"{{"op":"history","sha":"{sha}","page":1}}"#)
     } else {
         return Err(Error::new("Invalid Git revision."));
