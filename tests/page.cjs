@@ -1,15 +1,15 @@
-// THE PAGE, DRAWN UNDER NODE, for tests/rows.test.cjs. `open` loads the scripts the document names
+// THE PAGE, DRAWN IN NODE AND PsiDE, for tests/rows.test.cjs. `open` loads the scripts the document names
 // (site/index.html), in the document's order, into a small stand-in for a document, with a data layer the test
 // hands in place of js/data.js, and answers what was drawn. The page's own code runs as it is: nothing of
 // site/js is changed or stood in for but the data layer, which is what the page draws from.
 //
 // The stand-in holds what js/app.js uses and no more: elements with attributes, children and listeners, what
 // they say as text and as markup, and the selectors the page asks with (a tag, classes, an attribute, one inside
-// another, a child of the element itself). It lays nothing out and paints nothing: how the page LOOKS, and
-// whether a browser draws it, is the browser walk's (e2e/row-guard-mock.mjs).
+// another, a child of the element itself). Use the app in Home to check layout and rendering.
 "use strict";
 const { readFileSync } = require("node:fs");
 const { join } = require("node:path");
+const { invoke } = require("./fixture.cjs");
 
 const site = (...path) => join(__dirname, "..", "site", ...path);
 const escaped = (text) => String(text).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;");
@@ -199,11 +199,18 @@ const open = async (layer, search) => {
         addEventListener() {},
     };
     // (A notice takes itself away after a while: the timer is the page's, and it never holds a test open.)
-    const later = (handler, ms) => setTimeout(handler, ms).unref();
+    const later = (handler, ms) => {
+        const timer = setTimeout(handler, ms);
+        timer.unref?.();
+        return timer;
+    };
     const html = readFileSync(site("index.html"), "utf8");
     // (js/data.js is the one the layer stands in for: a module, and the only script that is one.)
     for (const [, name] of html.matchAll(/<script(?![^>]*type="module")[^>]* src="(js\/[^"]+)"/g))
-        new Function("window", "globalThis", "document", "location", "setTimeout", "console", readFileSync(site(name), "utf8"))(window, window, document, { search: search || "" }, later, { error: (...said) => failures.push(said.map(String).join(" ")) });
+        await invoke(readFileSync(site(name), "utf8"), {
+            window, globalThis: window, document, location: { search: search || "" },
+            setTimeout: later, console: { error: (...said) => failures.push(said.map(String).join(" ")) },
+        });
     await settle();
     const press = async (el) => {
         for (const handler of el.listeners.click || []) await handler({ currentTarget: el, target: el, preventDefault() {} });

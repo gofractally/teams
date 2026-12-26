@@ -5,7 +5,7 @@ const test = require("node:test");
 const assert = require("node:assert/strict");
 const { readFileSync } = require("node:fs");
 const { join } = require("node:path");
-const vm = require("node:vm");
+const { invoke } = require("./fixture.cjs");
 const ways = require("../site/js/ways.js");
 
 test("only in Home's frame, with Home carrying, is anything asked", () => {
@@ -77,7 +77,7 @@ const run = async ({ top, hello, answer, page }) => {
         quietField: (input) => input,
     };
     const window = { TeamsWays: ways };
-    const context = vm.createContext({
+    const context = {
         window,
         __library: library,
         location: { pathname: "/", search: "?open=dev", hash: "#x", replace: (to) => asked.replaced.push(to) },
@@ -87,10 +87,10 @@ const run = async ({ top, hello, answer, page }) => {
         ...(page ? { requestAnimationFrame: page.frame } : {}),
         URL,
         Blob,
-    });
+    };
     const at = layer.indexOf('from "/common/common-lib.js";');
     assert.ok(at > 0 && layer.indexOf("import ", at) < 0, "the layer has one import, the library");
-    vm.runInContext(`(async () => {${layer.replace(/^import (\{[^}]+\}) from "\/common\/common-lib\.js";$/m, "const $1 = __library;")}\n})()`, context);
+    await invoke(layer.replace(/^import (\{[^}]+\}) from "\/common\/common-lib\.js";$/m, "const $1 = __library;"), context);
     await new Promise((resolve) => setImmediate(resolve));
     return { asked, data: window.TeamsData };
 };
@@ -144,7 +144,17 @@ test("a team is answered without its names, which are asked for only after the p
     const { asked, data } = await run({ top: false, hello: { account: "alice", supervisor: true }, answer, page });
     const told = [];
     data.on("changed", (detail) => told.push(detail.team));
-    const soon = (promise) => Promise.race([promise, new Promise((_, reject) => setTimeout(() => reject(new Error("waited for the names")), 500))]);
+    const soon = async (promise) => {
+        let timer;
+        try {
+            const timeout = new Promise((_, reject) => {
+                timer = setTimeout(() => reject(new Error("waited for the names")), 500);
+            });
+            return await Promise.race([promise, timeout]);
+        } finally {
+            clearTimeout(timer);
+        }
+    };
 
     assert.deepEqual(await soon(data.session()), { account: "alice", name: "alice" });
     assert.deepEqual(await soon(data.teams()), [{ id: "t1", name: "Fractally" }]);

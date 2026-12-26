@@ -1,0 +1,56 @@
+// Explicit project inputs. The test compiler resolves these before replacing
+// the app manifest with its own scratch entry. Binary assets stay out of JS.
+import project from "../pside.json?raw";
+import packageInfo from "../psibase.json?raw";
+import profile from "../profile.json?raw";
+import service from "../rust/teamlab/src/lib.rs?raw";
+import plugin from "../rust/teams-client-plugin/src/lib.rs?raw";
+import cli from "../rust/teams-cli-view/src/lib.rs?raw";
+import policy from "../site/_csp?raw";
+import page from "../site/index.html?raw";
+import app from "../site/js/app.js?raw";
+import rows from "../site/js/rows.js?raw";
+import ways from "../site/js/ways.js?raw";
+import typed from "../site/js/typed.js?raw";
+import data from "../site/js/data.js?raw";
+import kinds from "./runtime-kinds.txt?raw";
+
+import icon from "../appstore/img/icon.svg?exists";
+import listing from "../appstore/listing.md?exists";
+import terms from "../terms-of-service.md?exists";
+import schema from "../site/message-schema?exists";
+import logo from "../site/icon.svg?exists";
+import touch from "../site/apple-touch-icon.png?exists";
+import manifest from "../site/manifest.webmanifest?exists";
+import style from "../site/style.css?exists";
+
+const text = new Map<string, string>([
+    ["pside.json", project], ["psibase.json", packageInfo], ["profile.json", profile],
+    ["rust/teamlab/src/lib.rs", service], ["rust/teams-client-plugin/src/lib.rs", plugin],
+    ["rust/teams-cli-view/src/lib.rs", cli], ["tests/runtime-kinds.txt", kinds],
+    ["site/_csp", policy], ["site/index.html", page], ["site/js/app.js", app], ["site/js/data.js", data],
+    ["site/js/rows.js", rows], ["site/js/typed.js", typed], ["site/js/ways.js", ways],
+]);
+const exists = new Map<string, boolean>([
+    ["appstore/img/icon.svg", icon], ["appstore/listing.md", listing], ["terms-of-service.md", terms],
+    ["site/message-schema", schema], ["site/icon.svg", logo], ["site/apple-touch-icon.png", touch],
+    ["site/manifest.webmanifest", manifest], ["site/style.css", style],
+]);
+
+export function join(...parts: string[]) {
+    const path: string[] = [];
+    for (const part of parts.join("/").split("/")) {
+        if (part === "..") {
+            if (!path.pop()) throw Error("Path leaves the project");
+        } else if (part && part !== ".") path.push(part);
+    }
+    return path.join("/");
+}
+export function readFileSync(path: string) {
+    const source = text.get(path);
+    if (source === undefined) throw Error("Missing test input " + path);
+    return source;
+}
+export function existsSync(path: string) {
+    return text.has(path) || exists.get(path) === true;
+}

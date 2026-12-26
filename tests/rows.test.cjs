@@ -116,10 +116,9 @@ const signedIn = [
     { name: "rowkutvlg", kind: "rowkutvlg is readable" },
     { name: "rowcxxqlr", kind: "rowcxxqlr is HASHED (its number reads #iwhoqtpcyl5ya)" },
 ];
+const { group } = require("./fixture.cjs");
 const each = (what, body) =>
-    test(what, async (t) => {
-        for (const { name, kind } of signedIn) await t.test(`signed in as ${kind}`, () => body(name));
-    });
+    group(test, what, signedIn.map(({ name, kind }) => [`signed in as ${kind}`, () => body(name)]));
 
 let nextId = 1;
 /** A message as the data layer hands it to the page. */
@@ -302,7 +301,12 @@ test("one row, drawn or said not to be: what was drawn is handed on as it is; wh
 each("a message that cannot be drawn, between two that can: its row says so, the others are drawn as ever, and what the machinery said is under the notice's Details", async (me) => {
     const at = noon(0);
     const plans = [line(BOBBY, at, "Seeds are ordered."), line(CAROL, at + MIN, "This one cannot be drawn.", { mentions: null }), line(me, at + 2 * MIN, "Thank you both.")];
-    const detail = saidOf(() => null.includes(me));
+    // WebKit includes the receiver expression in its diagnostic. Trigger the
+    // exact same operation on the malformed row and check the full message.
+    const detail = saidOf(() => {
+        const line = plans[1];
+        return line.mentions.includes(me);
+    });
     const page = await open(layerOf(me, { plans }));
     // (Nothing is wrong with the conversation the page opens in: no row says anything, and nothing is told.)
     assert.equal(page.all(".unshown").length, 0);

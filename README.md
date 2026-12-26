@@ -2,6 +2,12 @@
 
 A standalone PsiDE project for team conversations, channels, threads and direct messages. It includes the web interface, a client plugin for sealed member files and GitHub access, the terminal view, the site service and its App Store listing. The service serves files. Conversations stay in participants’ files.
 
+## Run this checkout’s tests
+
+In a version of PsiDE with the **Tests** view, choose **Open from GitHub** and enter **gofractally/teams**. On Mac, choose **Clone with Git**. From the editor, open **Tests**, select this checkout under **Workspace** and choose **Run all**. Choose **Discover** to run an individual suite or case. PsiDE reads [the test manifest](tests/pside.json) and the tests from this checkout. No example bundle or deployment is required.
+
+The 79 checks cover rendering, malformed messages, typed fields, routing and package metadata. GitHub requests use local fixtures.
+
 ## Run in PsiDE
 
 Use the Apple silicon Mac build that includes the **units-v1** compiler. In **My projects**, choose **Open from GitHub**, enter `gofractally/teams` on `main` and choose **Clone with Git**. You can also open this folder or clone **Teams Lab**. Choose **Run in Home → Build & run in Home**. The first run includes two Rust compilations for each output and takes several minutes. Use **Build log** to follow the compiler. The signed-in development account is `deskdev`.
