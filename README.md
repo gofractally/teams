@@ -6,7 +6,41 @@ A standalone PsiDE project for team conversations, channels, threads and direct 
 
 In a version of PsiDE with the **Tests** view, choose **Open from GitHub** and enter **gofractally/teams**. On Mac, choose **Clone with Git**. From the editor, open **Tests**, select this checkout under **Workspace** and choose **Run all**. Choose **Discover** to run an individual suite or case. PsiDE reads [the test manifest](tests/pside.json) and the tests from this checkout. No example bundle or deployment is required.
 
-The 79 checks cover rendering, malformed messages, typed fields, routing and package metadata. GitHub requests use local fixtures.
+The 96 checks cover rendering, malformed messages, typed fields, routing, package metadata and unread badges. GitHub requests use local fixtures.
+
+### Unread conversations
+
+A direct message or channel mention adds that conversation to the icon count. Unread channel talk without a mention appears inside Teams. Opening a notice takes you to its team and conversation. The client plugin keeps each account’s reading positions on this device. The page and terminal mark messages as read when their conversation is shown. On a narrow screen, the conversation stays unread behind the list or an open thread.
+
+The Home icon requires a Home build that displays plugin badges. Seven tests use the same badge follower as Home with a simulated session. They replay [the badge messages](tests/data/badge-played.json) checked by the Rust plugin test. The two files under `tests/common/` are test inputs from Psibase CommonApi at the pinned revision. The native runner checks their bytes against that revision.
+
+### Test from the terminal
+
+Run the same 96 checks on Node 22.18 or newer, or use either PsiDE browser engine.
+
+```sh
+node --test tests/*.test.cjs tests/badge.test.mjs
+clpsi pside test . --browser chromium
+clpsi pside test . --browser webkit
+```
+
+For the 59 Rust tests, install Rust 1.100.0 and Python 3.12 or newer. Supply a Psibase Git checkout containing the revision below and its initialized PSIO submodule, or pass `--psio` with a separate checkout. [The native runner](native/test.py) stages the pinned SDK and workspace in a temporary folder, then replaces the application sources and tests with this checkout. Cargo uses the workspace lock. With cached dependencies, set `CARGO_NET_OFFLINE=true` to run offline.
+
+```sh
+python3 native/test.py --psibase /path/to/psibase
+# Run Rust and Node together
+./build.sh test --psibase /path/to/psibase
+```
+
+The standalone checkout keeps the upstream test paths `tests/badge.test.mjs`, `tests/preview.mjs` and `data/mock.js`. Node and PsiDE share the badge cases in `tests/badge-cases.ts`. The preview uses the fixtures under `tests/preview-parts/`, so it needs no local TLS server. None of these fixtures ship in the site.
+
+With Playwright Core and its browsers installed, walk the wide and narrow layouts using simulated team data. Playwright serves local files directly and prints the screenshot directory. Set `PLAYWRIGHT` to a folder containing `node_modules/playwright-core` if the preview uses an installation outside this project. The separate GitHub check uses the local Playwright installation.
+
+```sh
+ENGINE=chromium ./build.sh preview
+ENGINE=webkit ./build.sh preview
+node tests/github.mjs
+```
 
 ## Run in PsiDE
 
@@ -22,7 +56,6 @@ From this project directory, set `APP` to the installed PsiDE.app path. Build in
 R="$APP/Contents/Resources"
 "$R/runtime/node" "$R/lib/PsiDE/pside.mjs" build . --clean --out ../teams-release
 "$R/runtime/node" "$R/lib/PsiDE/pside.mjs" verify ../teams-release --report json
-node --test tests/*.test.cjs
 ```
 
 The lock selects the bundled compiler. The project uses neither a separate Cargo checkout nor a package registry at build time. The release contains the exact source, service, schema, plugin, terminal module, UI and store files. The checked-in `schema.bin` files describe two external data interfaces. `site/message-schema` is the published TeamsWire definition for this app account. Update these data files when changing those interfaces. No compiled application Wasm is checked in.
@@ -40,4 +73,4 @@ This optional feature requires a compatible `@github` provider and Vault in the 
 - `rust/` includes application and platform interface sources. `rust/SOURCES.json` records origins and hashes at extraction. The GitHub reader uses a small typed subset of the provider’s API.
 - `tests/` contains the standalone tests. No live GitHub repository, personal tokens or production credentials are needed.
 
-The project is derived from the Teams package in gofractally/psibase at dcea9c728f779e3fd1c2b515b4c639d3470f5dba. It uses the integrated Teams version without the experimental DeviceStore changes. Preserve LICENSE when redistributing.
+The project is derived from the Teams package in gofractally/psibase at dcea9c728f779e3fd1c2b515b4c639d3470f5dba. The unread badge changes are adapted from [Psibase PR 2808](https://github.com/gofractally/psibase/pull/2808) at `74fc0124f9`. The project uses the integrated Teams version without the experimental DeviceStore changes. Preserve LICENSE when redistributing.
