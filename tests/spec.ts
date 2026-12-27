@@ -1,5 +1,5 @@
 // Browser adapter for the subset of node:test and node:assert/strict used by
-// the four suites. Each parent reports its children's outcome, as in Node.
+// the suites. Each parent reports its children's outcome, as in Node.
 type Task = () => unknown;
 type Test = { name: string; run: Task; children?: Test[] };
 type Outcome = { name: string; error: string; assertions: number };

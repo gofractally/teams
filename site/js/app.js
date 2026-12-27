@@ -111,6 +111,17 @@
     };
     const label = (c) => (c.direct ? c.name : `# ${c.name}`);
     const pane = (name) => root.setAttribute("data-pane", name);
+    // Whether the conversation's own pane is drawn now. A narrow screen draws one pane at a time (style.css): what
+    // the page reads behind its lists, or behind a thread, nobody has seen.
+    const narrow = window.matchMedia("(max-width: 700px)");
+    const drawn = () => !narrow.matches || root.getAttribute("data-pane") === "main";
+    // Brings a pane in front by the person's own press (Back, a thread closed), and reads again: where that
+    // draws the conversation that is open (on a narrow screen, back from its thread), what arrived behind the
+    // thread is seen from here.
+    const front = (name) => {
+        pane(name);
+        changed();
+    };
 
     // ---- a message's text: links and mentions marked, the rest as written ----
     const textOf = (line) => {
@@ -611,7 +622,7 @@
             ),
         );
     };
-    const back = (to) => h("button", { class: "plain back", "aria-label": "Back", onclick: () => pane(to) }, icon("back"));
+    const back = (to) => h("button", { class: "plain back", "aria-label": "Back", onclick: () => front(to) }, icon("back"));
     // A BOX THE PERSON TYPES IN IS MADE ONCE AND STAYS. The lists and the lines are drawn again whenever something
     // arrives (a teammate's message, who is here); the box a person is typing in is not: its words, its caret, its
     // focus, the pictures waiting in it and its list of names stay as they are. A pane that is drawn again for the
@@ -748,19 +759,19 @@
         const view = state.view;
         const thread = state.thread;
         const still = () => state.team && state.team.id === team && state.view === view;
-        // The lines first: reading a conversation is what clears its count in the lists.
+        // The lines first: a conversation that is drawn is seen, which is what clears its count in the lists.
         if (team && view) {
-            const answer = view.kind === "conversation" ? await data.lines(team, view.id) : await data[view.kind](team);
+            const answer = view.kind === "conversation" ? await data.lines(team, view.id, drawn()) : await data[view.kind](team);
             if (still()) view.kind === "conversation" ? (state.lines = answer) : (state.list = answer);
         }
         if (team) {
             const answer = await data.team(team);
             if (still()) state.team = answer;
         }
-        // A CONVERSATION THAT IS NOT THERE (an address that names one the team has not; a channel whose maker's
-        // files could not be read this time): the team's first one is shown in its place. Nothing kept for it on
-        // this device (what was typed and not sent) is touched.
-        const first = still() && view && view.kind === "conversation" && !conversation(view.id) ? firstOf(state.team) : "";
+        // A CONVERSATION THAT IS NOT THERE (a draft kept for a channel the team has not now; a channel whose
+        // maker's files could not be read this time): the one the team opens in is shown in its place (js/ways.js
+        // `opens`). Nothing kept for it on this device (what was typed and not sent) is touched.
+        const first = still() && view && view.kind === "conversation" && !conversation(view.id) ? window.TeamsWays.opens(state.team, "") : "";
         if (first) return leaveThread(), openConversation(first, true);
         if (team && thread) {
             const answer = await data.thread(team, thread.conversation, thread.root.id);
@@ -775,16 +786,16 @@
         state.thread = null;
         if (root.getAttribute("data-pane") === "thread") pane("main");
     };
-    // The conversation a team opens in: general, else its first channel. "": it has none (that can be read now).
-    const firstOf = (team) => {
-        const first = team && (team.channels.find((c) => c.name === "general") || team.channels[0]);
-        return first ? first.id : "";
-    };
-    const openTeam = async (id) => {
+    // `conversation`: the one the address asks for (js/ways.js `place`); where the team has no such one, and
+    // without it, the team opens in its first channel. Nothing else is opened on the way: what is opened is read.
+    const openTeam = async (id, conversation) => {
         state.team = await data.team(id);
         state.thread = null;
         state.view = null;
-        await openConversation(firstOf(state.team), true);
+        const first = window.TeamsWays.opens(state.team, conversation);
+        const asked = !!conversation && first === conversation;
+        await openConversation(first, !asked);
+        return asked;
     };
     const openConversation = async (id, quiet) => {
         state.view = { kind: "conversation", id };
@@ -808,7 +819,7 @@
     };
     const closeThread = () => {
         state.thread = null;
-        pane("main");
+        front("main");
         draw();
     };
 
@@ -851,13 +862,15 @@
             root.removeAttribute("aria-busy");
             return root.replaceChildren(h("p", { class: "empty", id: "cannot-start" }, ...wordsOf(error)));
         }
+        // (The page has started: from here it reads again by itself.) A narrow window made wide draws the
+        // conversation beside the lists (a phone turned on its side, say): it is seen from then.
+        narrow.addEventListener("change", changed);
         if (!state.teams.length) return draw(), createTeam();
         pane("side");
-        await openTeam(state.teams[0].id);
-        // What the address asks for (the mock's pictures use it): ?open=<conversation>&thread=<n>&show=<dialog>
-        const ask = new URLSearchParams(location.search);
-        if (ask.get("open")) await openConversation(ask.get("open"));
-        else pane(window.matchMedia("(max-width: 700px)").matches ? "side" : "main");
+        // What the address asks for: a conversation's own place, ?team=<id>&open=<conversation> (a notice of the
+        // app's icon leads there; js/ways.js `place`). (The mock's pictures use ?open=<conversation> alone.)
+        const ask = window.TeamsWays.place(location.search, state.teams);
+        if (!(await openTeam(ask.team, ask.open))) pane(window.matchMedia("(max-width: 700px)").matches ? "side" : "main");
     })();
     window.TeamsPage = { state, openConversation, openThread, openList, createTeam, createChannel, invitePeople, joinTeam };
 })();

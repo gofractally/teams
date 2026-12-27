@@ -15,8 +15,9 @@
     },
     "rust/teams-client-api/src/lib.rs": {
       "source": "packages/user/Teams/client-plugin/api/src/lib.rs",
-      "upstreamSha256": "20b25cd19b97393f32829d06c5976a2fdd814563c5e997744bf240cc0be7a8bc",
-      "sha256": "231f5886a5b030c6b461ee5a29c3a8df4fb190c9e37a05b4e4ddc9e8cec8a7b7"
+      "revision": "74fc0124f902aca081ba5b1e7cb72504aeaeead5",
+      "upstreamSha256": "6d3a1ead87a3e642359ca0de353728c4d7762a8b87ea7bff9f9fe113586e8618",
+      "sha256": "1f46d7ef1e5f9ddc3d79887257675874770c1efaf7ddfbe17c4a3dfe5617069c"
     },
     "rust/teams-client-api/src/typed.rs": {
       "source": "packages/user/Teams/client-plugin/api/src/typed.rs",
@@ -25,8 +26,9 @@
     },
     "rust/teams-cli-view/src/lib.rs": {
       "source": "packages/user/Teams/cli-view/src/lib.rs",
-      "upstreamSha256": "2ea98ee6f03c090b1c356add03c819c730c0790df51cc416797b469033d2fde5",
-      "sha256": "2ea98ee6f03c090b1c356add03c819c730c0790df51cc416797b469033d2fde5"
+      "revision": "74fc0124f902aca081ba5b1e7cb72504aeaeead5",
+      "upstreamSha256": "a2740ece5b5c66c5089ad3f239df34565bff70b2c1ef11e6326449acac2fcfbd",
+      "sha256": "a2740ece5b5c66c5089ad3f239df34565bff70b2c1ef11e6326449acac2fcfbd"
     },
     "rust/psibase_app_keys/src/ask.rs": {
       "source": "rust/psibase_app_keys/src/ask.rs",
@@ -100,13 +102,15 @@
     },
     "rust/teams-client-plugin/src/fold.rs": {
       "source": "packages/user/Teams/client-plugin/src/fold.rs",
-      "upstreamSha256": "1b38a40b2566e88facd856d257402d184d8729cd3aa5cbbe0b93201a998cc4c1",
-      "sha256": "1b38a40b2566e88facd856d257402d184d8729cd3aa5cbbe0b93201a998cc4c1"
+      "revision": "74fc0124f902aca081ba5b1e7cb72504aeaeead5",
+      "upstreamSha256": "36fa5337bdc08a5e87258c58b39e1adbd85339cc8250e99ab07479a8b276b17c",
+      "sha256": "36fa5337bdc08a5e87258c58b39e1adbd85339cc8250e99ab07479a8b276b17c"
     },
     "rust/teams-client-plugin/src/lib.rs": {
       "source": "packages/user/Teams/client-plugin/src/lib.rs",
-      "upstreamSha256": "35f9250d898dbe1853544c5726c73a4a232154d4d865c1a00b2d2f59dd34e5d2",
-      "sha256": "97aaf8c3f5ae9f635ca4be2622386a262dcbd437d75f76aedbac9763e372ae52"
+      "revision": "74fc0124f902aca081ba5b1e7cb72504aeaeead5",
+      "upstreamSha256": "3d5d4cd5db583ed45ba141ccdd061de54d105308db74e0cf72313c533c84ee82",
+      "sha256": "cceeafbd32ddc452c9383567fcc4aba53066262fbb9d09b629ea74240fe10025"
     },
     "rust/teams-client-plugin/src/parts.rs": {
       "source": "packages/user/Teams/client-plugin/src/parts.rs",
@@ -116,6 +120,30 @@
     "rust/teams-client-plugin/src/github.rs": {
       "source": "local",
       "sha256": "86720b9970d73c02897377370d0a6802fa771d3a360c0da9b6a509236254b953"
+    },
+    "rust/teams-cli-view/tests/screen.rs": {
+      "source": "packages/user/Teams/cli-view/tests/screen.rs",
+      "revision": "74fc0124f902aca081ba5b1e7cb72504aeaeead5",
+      "upstreamSha256": "558281fc5c578ce489e61eeeb83701ed47ad1b74595b395b50638d53d6f81a00",
+      "sha256": "558281fc5c578ce489e61eeeb83701ed47ad1b74595b395b50638d53d6f81a00"
+    },
+    "rust/teams-client-plugin/src/badge.rs": {
+      "source": "packages/user/Teams/client-plugin/src/badge.rs",
+      "revision": "74fc0124f902aca081ba5b1e7cb72504aeaeead5",
+      "upstreamSha256": "6fd772512bc2c500c22418a9671bf7afd76541f25c9c86ac159d014ef8949ebf",
+      "sha256": "6fd772512bc2c500c22418a9671bf7afd76541f25c9c86ac159d014ef8949ebf"
+    },
+    "rust/teams-client-plugin/tests/badge.rs": {
+      "source": "packages/user/Teams/client-plugin/tests/badge.rs",
+      "revision": "74fc0124f902aca081ba5b1e7cb72504aeaeead5",
+      "upstreamSha256": "8d090009e0104b3a6fd2c9d647a476f2d82cd2318afbfef71201d576d398330c",
+      "sha256": "bb6fe7badb92fd58e89c3de43e752009300cf2a4687099b926f341024f23b61f"
+    },
+    "rust/teams-client-plugin/tests/common/mod.rs": {
+      "source": "packages/user/Teams/client-plugin/tests/common/mod.rs",
+      "revision": "74fc0124f902aca081ba5b1e7cb72504aeaeead5",
+      "upstreamSha256": "0d10369618d0dbb32b90b540f1c5ebe64b8434d3c9a6941bb4cb46755783bb39",
+      "sha256": "f9eabbcc3a8ea98d029cb60a6d4e40b8975968e9682ce14762046b65345cc3d3"
     }
   }
 }

@@ -1,12 +1,12 @@
 window.calls=[];window.ipc=[];window.mode='grant'
 export const onlyInHome=()=>false, quietField=()=>{}, account={ready:Promise.resolve()}
-export const dock={ready:Promise.resolve({supervisor:true,account:'tester'}),open(...args){ipc.push(args)},peer:{onMessage(){},present:async()=>{}},every(){}}
+export const dock={visible:()=>true,onVisibility(){},ready:Promise.resolve({supervisor:true,account:'tester'}),open(...args){ipc.push(args)},peer:{onMessage(){},present:async()=>{}},every(){}}
 export const clientPlugin=()=>({on(){},onSession(cb){window.relogin=cb},async call(k,v){
  if(k==='session')return {account:'tester'}
  if(k==='teams')return [{id:'1',name:'Sandbox'}]
  if(k==='team')return {id:'1',name:'Sandbox',people:[{name:'Tester',account:'tester'}],channels:[{id:'x',name:'general',about:''}],direct:[]}
  if(k==='names')return false
- if(k==='lines')return []
+ if(k==='lines'||k==='unread')return []
  calls.push([k,v])
  if(k==='github_status'){
   if(mode==='absent')throw Error('not installed')

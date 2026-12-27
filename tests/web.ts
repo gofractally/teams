@@ -1,5 +1,7 @@
 // The original CommonJS suites and fake document run here as local data
 // modules. The tests see only explicit project files and the fake Home broker.
+import { badgeCases } from "./badge-cases";
+import played from "./data/badge-played.json?raw";
 import fixture from "./fixture.cjs?raw";
 import page from "./page.cjs?raw";
 import rows from "./rows.test.cjs?raw";
@@ -51,6 +53,7 @@ try {
     }
     inputs.set("./page.cjs", await load(page));
     for (const [name, source] of Object.entries({ site, typed, ways, rows })) await load(source, name);
+    badgeCases(suite("badge"), assert, inputs.get("../site/js/ways.js") as Parameters<typeof badgeCases>[2], played);
     host.__psideTests = await once(host.__psideDiscover, host.__psideFilter);
 } finally {
     channel.port1.close();
