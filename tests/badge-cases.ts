@@ -9,7 +9,7 @@
 // named them in #general with a clock that says the year 2100 (`first`); then carol wrote to them, and they saw
 // #plans (`then`). And `eight`: bobby alone fills eight conversations with messages from the year 2100, after
 // carol wrote to the person.
-//   node --test tests/badge.test.mjs      (./build.sh test runs it; node 22.18 or later: the library is TypeScript)
+//   node --test tests/badge.test.mjs      (sh build.sh test runs it; node 22.18 or later: the library is TypeScript)
 import { placeOf } from "./common/badge.ts";
 import { homeStandIn } from "./common/badge-stand-in.ts";
 

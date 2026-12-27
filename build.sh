@@ -16,7 +16,7 @@ case "${1:-}" in
         node tests/preview.mjs
         ;;
     *)
-        echo "usage: ./build.sh test --psibase <checkout> [--psio <checkout>] | preview" >&2
+        echo "usage: sh build.sh test --psibase <checkout> [--psio <checkout>] | preview" >&2
         exit 2
         ;;
 esac

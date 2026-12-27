@@ -29,7 +29,7 @@ For the 59 Rust tests, install Rust 1.100.0 and Python 3.12 or newer. Supply a P
 ```sh
 python3 native/test.py --psibase /path/to/psibase
 # Run Rust and Node together
-./build.sh test --psibase /path/to/psibase
+sh build.sh test --psibase /path/to/psibase
 ```
 
 The standalone checkout keeps the upstream test paths `tests/badge.test.mjs`, `tests/preview.mjs` and `data/mock.js`. Node and PsiDE share the badge cases in `tests/badge-cases.ts`. The preview uses the fixtures under `tests/preview-parts/`, so it needs no local TLS server. None of these fixtures ship in the site.
@@ -37,8 +37,8 @@ The standalone checkout keeps the upstream test paths `tests/badge.test.mjs`, `t
 With Playwright Core and its browsers installed, walk the wide and narrow layouts using simulated team data. Playwright serves local files directly and prints the screenshot directory. Set `PLAYWRIGHT` to a folder containing `node_modules/playwright-core` if the preview uses an installation outside this project. The separate GitHub check uses the local Playwright installation.
 
 ```sh
-ENGINE=chromium ./build.sh preview
-ENGINE=webkit ./build.sh preview
+ENGINE=chromium sh build.sh preview
+ENGINE=webkit sh build.sh preview
 node tests/github.mjs
 ```
 
