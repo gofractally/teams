@@ -4,9 +4,9 @@ A standalone PsiDE project for team conversations, channels, threads and direct 
 
 ## Run this checkout’s tests
 
-In a version of PsiDE with the **Tests** view, choose **Open from GitHub** and enter **gofractally/teams**. On Mac, choose **Clone with Git**. From the editor, open **Tests**, select this checkout under **Workspace** and choose **Run all**. Choose **Discover** to run an individual suite or case. PsiDE reads [the test manifest](tests/pside.json) and the tests from this checkout. No example bundle or deployment is required.
+Open the `gofractally/teams` checkout in PsiDE and choose **Tests** → **Run all**. From the same folder, run `psidk test .` or list cases with `psidk test . --list`. Both runners use [tests/suite.json](tests/suite.json) and the sources in this checkout. No deployment is required.
 
-The 79 checks cover rendering, malformed messages, typed fields, routing and package metadata. GitHub requests use local fixtures.
+The 80 checks cover rendering, malformed messages, typed fields, routing and package metadata. GitHub requests use local fixtures.
 
 ## Run in PsiDE
 
@@ -16,13 +16,13 @@ This copy targets `@teamlab` so it can coexist with the network package at `@tea
 
 ### Build from the terminal
 
-From this project directory, set `APP` to the installed PsiDE.app path. Build into a fresh sibling directory.
+Install the [PsiSDK](https://github.com/gofractally/psisdk) matching [pside.lock](pside.lock) and put `psidk` on your PATH. From this directory, choose a fresh output path outside the checkout.
 
 ```sh
-R="$APP/Contents/Resources"
-"$R/runtime/node" "$R/lib/PsiDE/pside.mjs" build . --clean --out ../teams-release
-"$R/runtime/node" "$R/lib/PsiDE/pside.mjs" verify ../teams-release --report json
-node --test tests/*.test.cjs
+psidk deps check .
+psidk test .
+psidk build . --profile release --out ../teams-release
+psidk verify ../teams-release --report json
 ```
 
 The lock selects the bundled compiler. The project uses neither a separate Cargo checkout nor a package registry at build time. The release contains the exact source, service, schema, plugin, terminal module, UI and store files. The checked-in `schema.bin` files describe two external data interfaces. `site/message-schema` is the published TeamsWire definition for this app account. Update these data files when changing those interfaces. No compiled application Wasm is checked in.
@@ -35,7 +35,7 @@ This optional feature requires a compatible `@github` provider and Vault in the 
 
 ## Repository boundaries
 
-- `pside.json` orders the Rust crates and their dependencies. `pside.lock` pins the compiler. `psibase.json` declares the local account and site policy.
+- `app.toml` declares the account, build targets and site policy. `pside.lock` pins the SDK.
 - `site/` contains the plain web app and Home integration. `appstore/`, `profile.json` and `terms-of-service.md` supply the listing.
 - `rust/` includes application and platform interface sources. `rust/SOURCES.json` records origins and hashes at extraction. The GitHub reader uses a small typed subset of the provider’s API.
 - `tests/` contains the standalone tests. No live GitHub repository, personal tokens or production credentials are needed.

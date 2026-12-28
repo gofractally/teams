@@ -121,6 +121,13 @@ p {
 #app.with-thread {
     grid-template-columns: 64px 264px minmax(0, 1fr) minmax(320px, 400px);
 }
+/* Startup messages replace all panes. Keep them visible at every width. */
+#app > #cannot-start {
+    display: block;
+    grid-column: 1 / -1;
+    overflow: auto;
+    overflow-wrap: anywhere;
+}
 .rail {
     background: var(--side-2);
     display: flex;

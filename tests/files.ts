@@ -1,12 +1,15 @@
 // Explicit project inputs. The test compiler resolves these before replacing
 // the app manifest with its own scratch entry. Binary assets stay out of JS.
-import project from "../pside.json?raw";
-import packageInfo from "../psibase.json?raw";
+import project from "../app.toml?raw";
+import lock from "../pside.lock?raw";
 import profile from "../profile.json?raw";
 import service from "../rust/teamlab/src/lib.rs?raw";
 import plugin from "../rust/teams-client-plugin/src/lib.rs?raw";
 import cli from "../rust/teams-cli-view/src/lib.rs?raw";
-import policy from "../site/_csp?raw";
+import policyOverride from "../site/_csp?exists";
+import serviceCrate from "../rust/teamlab/Cargo.toml?raw";
+import pluginCrate from "../rust/teams-client-plugin/Cargo.toml?raw";
+import cliCrate from "../rust/teams-cli-view/Cargo.toml?raw";
 import page from "../site/index.html?raw";
 import app from "../site/js/app.js?raw";
 import rows from "../site/js/rows.js?raw";
@@ -22,19 +25,21 @@ import schema from "../site/message-schema?exists";
 import logo from "../site/icon.svg?exists";
 import touch from "../site/apple-touch-icon.png?exists";
 import manifest from "../site/manifest.webmanifest?exists";
-import style from "../site/style.css?exists";
+import style from "../site/style.css?raw";
 
 const text = new Map<string, string>([
-    ["pside.json", project], ["psibase.json", packageInfo], ["profile.json", profile],
+    ["app.toml", project], ["pside.lock", lock], ["profile.json", profile],
+    ["rust/teamlab/Cargo.toml", serviceCrate], ["rust/teams-client-plugin/Cargo.toml", pluginCrate],
+    ["rust/teams-cli-view/Cargo.toml", cliCrate],
     ["rust/teamlab/src/lib.rs", service], ["rust/teams-client-plugin/src/lib.rs", plugin],
     ["rust/teams-cli-view/src/lib.rs", cli], ["tests/runtime-kinds.txt", kinds],
-    ["site/_csp", policy], ["site/index.html", page], ["site/js/app.js", app], ["site/js/data.js", data],
+    ["site/style.css", style], ["site/index.html", page], ["site/js/app.js", app], ["site/js/data.js", data],
     ["site/js/rows.js", rows], ["site/js/typed.js", typed], ["site/js/ways.js", ways],
 ]);
 const exists = new Map<string, boolean>([
-    ["appstore/img/icon.svg", icon], ["appstore/listing.md", listing], ["terms-of-service.md", terms],
+    ["site/_csp", policyOverride], ["appstore/img/icon.svg", icon], ["appstore/listing.md", listing], ["terms-of-service.md", terms],
     ["site/message-schema", schema], ["site/icon.svg", logo], ["site/apple-touch-icon.png", touch],
-    ["site/manifest.webmanifest", manifest], ["site/style.css", style],
+    ["site/manifest.webmanifest", manifest],
 ]);
 
 export function join(...parts: string[]) {

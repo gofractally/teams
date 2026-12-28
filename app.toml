@@ -1,0 +1,22 @@
+account = "teamlab"
+
+[service]
+source = "rust/teamlab"
+
+[cli]
+source = "rust/teams-cli-view"
+
+[plugin]
+source = "rust/teams-client-plugin"
+
+[pages]
+source = "site"
+
+[pages.policy]
+style-src = "'self'"
+img-src = "'self' data: blob:"
+frame-src = "'none'"
+manifest-src = "'self'"
+
+[dependencies]
+"github" = "Read branches and recent commits in a repository you approve. Optional for team chat."

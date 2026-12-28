@@ -9,41 +9,57 @@ const at = (...path) => join(__dirname, "..", ...path);
 const read = (...path) => readFileSync(at(...path), "utf8");
 
 test("the standalone listing and project agree on the app, site and components", () => {
-    const app = JSON.parse(read("psibase.json"));
-    const project = JSON.parse(read("pside.json"));
+    // Inspect the project's own declaration. The SDK generates psibase.json later.
+    const project = read("app.toml");
+    const lock = JSON.parse(read("pside.lock"));
     const profile = JSON.parse(read("profile.json"));
-    assert.equal(project.format, "units-v1");
-    assert.equal(project.name, profile.name);
+    assert.equal(lock.format, 2);
+    assert.equal(lock.profile, "pside-units");
+    assert.match(lock.handle, /^b[a-z2-7]{58}$/);
+    assert.match(project, /^account = "teamlab"$/m);
+    assert.match(project, /^\[pages\]\s+source = "site"$/m);
+    assert.equal(profile.name, "Teams Lab");
     assert.equal(profile.category, "social");
     assert.ok(profile.summary && Buffer.byteLength(profile.summary) <= 100);
     assert.ok(profile.name && Buffer.byteLength(profile.name) <= 40);
-    for (const file of ["appstore/img/icon.svg", "appstore/listing.md", "terms-of-service.md", "site/message-schema", project.entry])
+    for (const file of ["appstore/img/icon.svg", "appstore/listing.md", "terms-of-service.md", "site/message-schema", "site/index.html"])
         assert.ok(existsSync(at(file)), file);
-    for (const role of ["service", "plugin", "cli"]) {
-        const matches = project.units.filter(u => u.role === role);
-        assert.equal(matches.length, 1);
-        const unit = matches[0];
-        const code = read(unit.root, "src", "lib.rs");
+    for (const [role, name] of [["service", "teamlab"], ["plugin", "teams-client-plugin"], ["cli", "teams-cli-view"]]) {
+        const root = "rust/" + name;
+        assert.equal(project.split("[" + role + "]").length, 2);
+        assert.ok(project.includes("[" + role + "]\nsource = \"" + root + "\""));
+        assert.ok(read(root, "Cargo.toml").includes('name = "' + name + '"'));
+        const code = read(root, "src", "lib.rs");
         if (role === "service") {
-            assert.equal(unit.name, app.account);
-            assert.ok(code.includes('service(name = "' + app.account + '")'));
+            assert.ok(code.includes('service(name = "' + name + '")'));
             assert.ok(code.includes("serve_site"));
         } else assert.ok(code.includes("psibase_client_plugin::export!"));
     }
 });
 
-test("the site's policy: Home may frame the pages, and the pages frame nothing", () => {
-    assert.equal(JSON.parse(read("psibase.json")).site["content-policy"].trim(), read("site", "_csp").trim());
-    const policy = Object.fromEntries(
-        read("site", "_csp")
-            .trim()
-            .split(";")
-            .filter(Boolean)
-            .map((part) => [part.split(" ")[0], part.split(" ").slice(1)]),
-    );
-    assert.deepEqual(policy["frame-src"], ["'none'"]);
-    assert.deepEqual(policy["frame-ancestors"], ["'self'", "home.{{root}}"]);
-    assert.deepEqual(policy["script-src"], ["'self'"]);
+test("only the site policy overrides live in the project and pages frame nothing", () => {
+    const project = read("app.toml");
+    const policy = project.split("[pages.policy]")[1].split("\n[")[0].trim();
+    assert.deepEqual(policy.split("\n").sort(), [
+        'frame-src = "\'none\'"',
+        'img-src = "\'self\' data: blob:"',
+        'manifest-src = "\'self\'"',
+        'style-src = "\'self\'"',
+    ]);
+    // These are SDK defaults. Only a deliberate opt-out should override them.
+    assert.doesNotMatch(policy, /^(?:frame-ancestors|script-src)\s*=/m);
+    assert.equal(existsSync(at("site", "_csp")), false);
+});
+
+test("the startup notice stays visible across all columns even when the mobile pane switcher hides other children", () => {
+    const css = read("site", "style.css");
+    const app = read("site", "js", "app.js");
+    assert.match(app, /root\.replaceChildren\(h\("p", \{ class: "empty", id: "cannot-start" \}/);
+    // Two IDs outrank the mobile #app > * rule. A normal first grid cell is only 64px wide.
+    const notice = /#app\s*>\s*#cannot-start\s*\{([^}]*)\}/.exec(css);
+    assert.ok(notice, "Give the startup notice its own visible grid area");
+    assert.match(notice[1], /display:\s*block\b/);
+    assert.match(notice[1], /grid-column:\s*1\s*\/\s*-1\b/);
 });
 
 test("the document says host-only, and every file it names is in the site", () => {

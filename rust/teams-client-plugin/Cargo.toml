@@ -1,0 +1,18 @@
+[package]
+name = "teams-client-plugin"
+version = "0.0.0"
+edition = "2021"
+publish = false
+
+[lib]
+path = "src/lib.rs"
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+psibase_client_plugin = "*"
+psio = "*"
+teams-client-api = { path = "../teams-client-api" }
+psibase_app_keys = { path = "../psibase_app_keys" }
+ipfs-client-api = { path = "../ipfs-client-api" }
+key-roots-client-api = { path = "../key-roots-client-api" }
+profiles-client-api = { path = "../profiles-client-api" }

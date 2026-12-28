@@ -1,0 +1,15 @@
+[package]
+name = "teams-cli-view"
+version = "0.0.0"
+edition = "2021"
+publish = false
+
+[lib]
+path = "src/lib.rs"
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+psibase_client_plugin = "*"
+psio = "*"
+teams-client-api = { path = "../teams-client-api" }
+ratatui = "*"
