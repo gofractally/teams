@@ -56,7 +56,31 @@
         invitee: { example: "alice", label: "Who to invite" },
     };
 
-    const ways = { where, refusal, parts, FIELDS, KEYS, KINDS };
+    // The Chat mesh has room for the caller and three other people. The
+    // identities come from the current plugin snapshot, never a pasted URL.
+    const MAX_CALL_PEERS = 3;
+    const callAccount = (name) => typeof name === "string" && name.length <= 24 && /^(?:[a-z0-9]+(?:-[a-z0-9]+)*|#[a-z0-9]{13})$/.test(name);
+    const callPath = (owner, team, request) => {
+        const { conversation, mode, peers } = request;
+        if (!callAccount(owner) || request.owner !== owner) throw new Error("Your account has changed. Reopen Teams to place a call.");
+        if (!["voice", "video"].includes(mode) || !Array.isArray(peers) || !peers.length || peers.length > MAX_CALL_PEERS ||
+            new Set(peers).size !== peers.length || peers.some((p) => !callAccount(p) || p === owner)) {
+            throw new Error("Choose one to three other people for this call.");
+        }
+        const members = new Set(team?.people.map((person) => person.account));
+        const direct = conversation.startsWith("@");
+        const channel = !direct && team?.channels.find((c) => c.id === conversation);
+        if (!team || team.id !== request.team || !members.has(owner) || peers.some((p) => !members.has(p)) ||
+            (direct ? peers.length !== 1 || conversation !== "@" + peers[0] || !team.direct.includes(peers[0])
+                : !channel || (channel.members && ![owner, ...peers].every((p) => channel.members.includes(p))))) {
+            throw new Error("The conversation or its members changed. Reopen it and choose again.");
+        }
+        const params = new URLSearchParams({ call: mode });
+        if (peers.length > 1) for (const peer of peers) params.append("peer", peer);
+        params.set("as", owner);
+        return (peers.length === 1 ? "/new/" + encodeURIComponent(peers[0]) : "/new") + "?" + params;
+    };
+    const ways = { where, refusal, parts, FIELDS, KEYS, KINDS, MAX_CALL_PEERS, callAccount, callPath };
     if (typeof module === "object" && module.exports) module.exports = ways;
     else root.TeamsWays = ways;
 })(typeof window === "undefined" ? globalThis : window);

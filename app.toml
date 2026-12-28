@@ -13,6 +13,9 @@ source = "rust/teams-client-plugin"
 source = "site"
 
 [pages.policy]
+script-src = "'self' 'wasm-unsafe-eval'"
+worker-src = "'self'"
+connect-src = "'self' blob: data:"
 style-src = "'self'"
 img-src = "'self' data: blob:"
 frame-src = "'none'"
@@ -20,3 +23,6 @@ manifest-src = "'self'"
 
 [dependencies]
 "github" = "Read branches and recent commits in a repository you approve. Optional for team chat."
+"chat" = "Open Chat to confirm a voice or video call with selected teammates. Optional."
+"civility" = "Apply personal text filters when sending and reading messages."
+"veil" = "Check images before they are sent or displayed."

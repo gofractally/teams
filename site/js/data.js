@@ -15,6 +15,7 @@ const ways = window.TeamsWays;
 const handlers = {};
 const tell = (name, detail) => (handlers[name] || []).forEach((h) => h(detail || {}));
 let me = null;
+let sessionVersion = 0;
 
 // WHERE THE PAGE IS, AND SO WHAT IT DOES (js/ways.js `where`, which says why). In Home's frame, with somebody
 // signed in to Home, the client plugin is asked THROUGH HOME'S FRAME (`clientPlugin()` in the dock posts to the
@@ -122,7 +123,11 @@ plugin.then((p) => {
     p.on("changed", ({ team }) => tell("changed", { team }));
     p.on("teams_changed", () => tell("teams"));
     p.on("tell", ({ to, bytes }) => to.filter((teammate) => here.has(teammate)).forEach((teammate) => void port.send(teammate, bytesOf(bytes)).catch(() => undefined)));
-    p.onSession(() => tell("teams"));
+    p.onSession(() => {
+        sessionVersion++;
+        tell("session");
+        tell("teams");
+    });
     dock.every(20_000, () => {
         if (!shown) return;
         void call("refresh", { team: shown }).catch(() => undefined);
@@ -166,6 +171,19 @@ const readNames = (team) => {
 window.TeamsData = {
     sample: false,
     gitHub: privateGitHub(call, dock, plugin),
+    // Recheck the team through its own plugin. Never hand the Chat app the
+    // team itself, its files, a contact list or an invitation to join it.
+    async openCall(request, signal) {
+        const version = sessionVersion;
+        const team = await call("team", { team: request.team });
+        if (signal.aborted) return;
+        const { account } = await call("session");
+        if (signal.aborted) return;
+        if (version !== sessionVersion || account !== me) throw new Error("Your account has changed. Reopen Teams to place a call.");
+        const path = ways.callPath(account, team, request);
+        if (typeof dock.open !== "function") throw new Error("This version of Home cannot open Chat.");
+        dock.open("chat", path);
+    },
     /** Where the page is (js/ways.js `where`): `{ ask: true }`, or a sentence to show in place of the app. Asked first. */
     start: () => started,
     /** A field that takes a teammate's account (`which`: one of js/ways.js `FIELDS`): what it says to a browser and a password manager is the library's. */

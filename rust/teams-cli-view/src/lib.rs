@@ -121,7 +121,7 @@ fn rows_of(line: &Line, team: &Team, width: usize) -> Vec<Row<'static>> {
         head.push(Span::styled("  (edited)", dim));
     }
     let mut rows = vec![Row::from(head)];
-    for part in line.text.split('\n') {
+    for part in civility_term::text(&line.text, &line.author, "message", &line.id).split('\n') {
         let mut row = String::new();
         for word in part.split(' ') {
             if !row.is_empty() && row.chars().count() + 1 + word.chars().count() > width {
@@ -154,6 +154,8 @@ fn rows_of(line: &Line, team: &Team, width: usize) -> Vec<Row<'static>> {
     }
     rows
 }
+
+mod civility_term;
 
 fn redraw() {
     with(|shown| {
@@ -480,6 +482,10 @@ impl ViewHandler for View {
     }
 
     async fn key(&self, key: Key) -> Result<()> {
+        if civility_term::key(&key.code) {
+            redraw();
+            return Ok(());
+        }
         let code = key.code.as_str();
 
         if let Some((kind, _)) = with(|shown| shown.typing.clone()) {

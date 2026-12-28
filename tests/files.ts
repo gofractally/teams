@@ -25,6 +25,8 @@ import schema from "../site/message-schema?exists";
 import logo from "../site/icon.svg?exists";
 import touch from "../site/apple-touch-icon.png?exists";
 import manifest from "../site/manifest.webmanifest?exists";
+import postScript from "../site/civility-post.js?exists";
+import postStyle from "../site/civility-post.css?exists";
 import style from "../site/style.css?raw";
 
 const text = new Map<string, string>([
@@ -37,6 +39,7 @@ const text = new Map<string, string>([
     ["site/js/rows.js", rows], ["site/js/typed.js", typed], ["site/js/ways.js", ways],
 ]);
 const exists = new Map<string, boolean>([
+    ["site/civility-post.js", postScript], ["site/civility-post.css", postStyle],
     ["site/_csp", policyOverride], ["appstore/img/icon.svg", icon], ["appstore/listing.md", listing], ["terms-of-service.md", terms],
     ["site/message-schema", schema], ["site/icon.svg", logo], ["site/apple-touch-icon.png", touch],
     ["site/manifest.webmanifest", manifest],

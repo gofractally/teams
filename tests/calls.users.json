@@ -1,0 +1,24 @@
+{
+  "app": "teamlab",
+  "plugin": "client/client-plugin.wasm",
+  "users": ["alice", "bob", "carol"],
+  "frame": {
+    "entry": "tests/calls.ts",
+    "schema": "site/message-schema",
+    "contacts": { "alice": [], "bob": [], "carol": [] }
+  },
+  "steps": [
+    { "as": "alice", "frame": "route", "args": { "conversation": "@bob", "mode": "voice", "peers": ["bob"] }, "expect": { "path": "/new/bob?call=voice&as=alice" } },
+    { "as": "bob", "frame": "route", "args": { "conversation": "@alice", "mode": "video", "peers": ["alice"] }, "expect": { "path": "/new/alice?call=video&as=bob" } },
+    { "as": "carol", "frame": "route", "args": { "conversation": "general", "mode": "video", "peers": ["alice", "bob"] }, "expect": { "path": "/new?call=video&peer=alice&peer=bob&as=carol" } },
+    { "as": "bob", "frame": "route", "args": { "conversation": "general", "mode": "voice", "peers": ["carol", "alice"] }, "expect": { "path": "/new?call=voice&peer=carol&peer=alice&as=bob" } },
+    { "as": "alice", "frame": "route", "args": { "conversation": "general", "owner": "bob", "mode": "video", "peers": ["carol"] }, "reject": "Your account has changed" },
+    { "as": "bob", "frame": "route", "args": { "conversation": "@alice", "mode": "voice", "peers": ["carol"] }, "reject": "conversation or its members changed" },
+    { "as": "carol", "frame": "route", "args": { "conversation": "general", "mode": "video", "peers": ["dave"] }, "reject": "conversation or its members changed" },
+    { "as": "alice", "frame": "route", "args": { "conversation": "restricted", "mode": "voice", "peers": ["carol"] }, "reject": "conversation or its members changed" },
+    { "as": "bob", "frame": "route", "args": { "conversation": "general", "mode": "voice", "peers": ["bob"] }, "reject": "Choose one to three" },
+    { "as": "alice", "introductions": 0 },
+    { "as": "bob", "introductions": 0 },
+    { "as": "carol", "introductions": 0 }
+  ]
+}

@@ -59,17 +59,18 @@ test("the kinds are the pinned runtime list", () => {
 const layer = readFileSync(join(__dirname, "../site/js/data.js"), "utf8")
     .replace('import { privateGitHub } from "./github.js";', 'const privateGitHub = () => () => {};');
 const run = async ({ top, hello, answer, page }) => {
-    const asked = { plugins: 0, calls: [], replaced: [], presented: 0, every: 0, frames: 0 };
+    const asked = { plugins: 0, calls: [], replaced: [], presented: 0, every: 0, frames: 0, opened: [] };
     const plugin = {
         call: async (method, args) => (asked.calls.push(method), answer ? answer(method, args) : {}),
         on() {},
-        onSession() {},
+        onSession(cb) { asked.switchAccount = cb; },
     };
     const library = {
         account: { ready: Promise.resolve(hello ? hello.account : null) },
         clientPlugin: () => (asked.plugins++, plugin),
         dock: {
             ready: Promise.resolve(hello),
+            open: (...args) => asked.opened.push(args),
             peer: { onMessage() {}, present: async () => void asked.presented++, isPresent: async () => false, send: async () => {} },
             every: () => void asked.every++,
         },
@@ -188,4 +189,78 @@ test("a team is answered without its names, which are asked for only after the p
     assert.deepEqual((await soon(data.team("t1"))).people.map((p) => p.name), ["alice", "bob"]);
     await pass(5);
     assert.deepEqual([asked.calls.filter((method) => method === "names").length, told], [3, ["t1"]]);
+});
+
+const callTeam = () => ({
+    id: "private-id", name: "Team name", channels: [{ id: "room", name: "Private room" }],
+    people: ["alice", "bob", "carol", "dan", "ed"].map((account) => ({ account, name: "Private nickname" })),
+    direct: ["bob", "carol", "dan", "ed"],
+});
+const request = { owner: "alice", team: "private-id", conversation: "room", mode: "video", peers: ["bob", "carol"] };
+const callLayer = async (team, session = () => "alice") => {
+    const pair = await run({
+        top: false, hello: { account: "alice", supervisor: true },
+        answer(method) {
+            if (method === "team") return team();
+            if (method === "session") return { account: session() };
+            throw new Error("Unexpected method " + method);
+        },
+    });
+    await pair.data.session();
+    return pair;
+};
+
+test("the Chat route carries only the reviewed accounts, caller and call type", async () => {
+    const { asked, data } = await callLayer(callTeam);
+    const { signal } = new AbortController();
+    await data.openCall({ ...request, conversation: "@bob", peers: ["bob"], mode: "voice" }, signal);
+    await data.openCall(request, signal);
+    await data.openCall({ ...request, peers: ["carol", "dan", "ed"], mode: "voice" }, signal);
+    assert.deepEqual(asked.opened, [
+        ["chat", "/new/bob?call=voice&as=alice"],
+        ["chat", "/new?call=video&peer=bob&peer=carol&as=alice"],
+        ["chat", "/new?call=voice&peer=carol&peer=dan&peer=ed&as=alice"],
+    ]);
+    assert.deepEqual(asked.calls, ["session", "team", "session", "team", "session", "team", "session"]);
+});
+
+test("refuse nonmembers, changed conversations, self, duplicates and oversized calls", async () => {
+    let team = callTeam();
+    const { asked, data } = await callLayer(() => team);
+    const { signal } = new AbortController();
+    const badList = { message: "Choose one to three other people for this call." };
+    const changed = { message: "The conversation or its members changed. Reopen it and choose again." };
+    for (const peers of [[], ["alice"], ["bob", "bob"], ["bob", "dan", "carol", "ed"], ["other?call=voice"], ["bad/route"]])
+        await assert.rejects(data.openCall({ ...request, peers }, signal), badList);
+    await assert.rejects(data.openCall({ ...request, mode: "invalid" }, signal), badList);
+    await assert.rejects(data.openCall({ ...request, peers: ["outsider"] }, signal), changed);
+    await assert.rejects(data.openCall({ ...request, conversation: "@bob", peers: ["dan"] }, signal), changed);
+    await assert.rejects(data.openCall({ ...request, conversation: "deleted" }, signal), changed);
+    team.channels[0].members = ["bob", "alice"];
+    await assert.rejects(data.openCall(request, signal), changed);
+    team = null;
+    await assert.rejects(data.openCall(request, signal), changed);
+    assert.deepEqual(asked.opened, []);
+});
+
+test("a session change or closing the call chooser invalidates a pending handoff", async () => {
+    let user = "alice", pause = false, resume;
+    const { asked, data } = await callLayer(() => pause ? new Promise((resolve) => { resume = resolve; }) : callTeam(), () => user);
+    user = "bob";
+    const changed = { message: "Your account has changed. Reopen Teams to place a call." };
+    await assert.rejects(data.openCall(request, new AbortController().signal), changed);
+    pause = true;
+    user = "alice";
+    const controller = new AbortController();
+    const pending = data.openCall(request, controller.signal);
+    await new Promise((resolve) => setImmediate(resolve));
+    asked.switchAccount();
+    resume(callTeam());
+    await assert.rejects(pending, changed);
+    const cancelled = data.openCall(request, controller.signal);
+    await new Promise((resolve) => setImmediate(resolve));
+    controller.abort();
+    resume(callTeam());
+    await cancelled;
+    assert.deepEqual(asked.opened, []);
 });

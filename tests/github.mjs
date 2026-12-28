@@ -24,7 +24,7 @@ await p.route('**/*', async r=>{
  const {pathname,origin:host}=new URL(r.request().url())
  if(host!==origin) {errors.push(host);return r.abort()}
  const path=pathname==='/'?'index.html':pathname.slice(1);
- const body=path==='common/common-lib.js'?fake:path==='common/preferences.js'?'':await site(path);
+ const body=path==='common/common-lib.js'?fake:path.startsWith('common/')?'':await site(path);
  const contentType=path.endsWith('html')?'text/html; charset=utf-8':path.endsWith('.js')?'text/javascript; charset=utf-8':path.endsWith('.css')?'text/css':'image/svg+xml'
  await r.fulfill({contentType,body})
 })

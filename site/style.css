@@ -917,6 +917,53 @@ header .members {
     padding: 0 10px;
     color: var(--dim);
 }
+.call-actions {
+    display: flex;
+    color: var(--accent);
+}
+.call-list {
+    display: grid;
+    gap: 4px;
+    max-height: min(38vh, 330px);
+    overflow-y: auto;
+}
+.call-picker {
+    min-width: 0;
+    grid-template-columns: minmax(0, 1fr);
+    overflow-wrap: anywhere;
+}
+.call-person {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 8px 12px;
+    border: 1px solid transparent;
+    border-radius: 10px;
+    text-align: left;
+}
+.call-person small {
+    display: block;
+    color: var(--dim);
+}
+.call-person .icon {
+    margin-left: auto;
+    flex: none;
+    color: var(--accent);
+    visibility: hidden;
+}
+.call-person[aria-pressed="true"] {
+    border-color: var(--accent);
+    background: var(--bg-soft);
+}
+.call-person[aria-pressed="true"] .icon { visibility: visible; }
+.call-person:enabled:hover { background: var(--bg-hover); }
+.call-person:focus-visible { outline-offset: -3px; }
+.call-picker button:disabled { opacity: 0.56; cursor: default; }
+@media (max-width: 400px) {
+    .main > header { gap: 2px; }
+    .main > header > .who { display: none; }
+    .call-picker footer { flex-wrap: wrap; }
+}
 #notice {
     position: fixed;
     left: 50%;
@@ -1051,3 +1098,8 @@ input[data-form-type="other"]::-webkit-contacts-auto-fill-button {
 #git-peek ol { margin: 0; padding: 0; list-style: none; }
 #git-peek li { display: flex; align-items: baseline; gap: 12px; padding: 13px 0; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }
 #git-peek code { color: var(--dim); font-size: 13px; }
+
+/* Reserve layout space without flashing a chat image before the local scan. */
+img:not([data-veil-static]):not([data-veil-status="pass"]) {
+    visibility: hidden;
+}

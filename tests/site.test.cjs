@@ -41,13 +41,16 @@ test("only the site policy overrides live in the project and pages frame nothing
     const project = read("app.toml");
     const policy = project.split("[pages.policy]")[1].split("\n[")[0].trim();
     assert.deepEqual(policy.split("\n").sort(), [
+        'connect-src = "\'self\' blob: data:"',
         'frame-src = "\'none\'"',
         'img-src = "\'self\' data: blob:"',
         'manifest-src = "\'self\'"',
+        'script-src = "\'self\' \'wasm-unsafe-eval\'"',
         'style-src = "\'self\'"',
+        'worker-src = "\'self\'"',
     ]);
-    // These are SDK defaults. Only a deliberate opt-out should override them.
-    assert.doesNotMatch(policy, /^(?:frame-ancestors|script-src)\s*=/m);
+    // Embedding stays subject to the SDK defaults. Only a deliberate opt-out should override them.
+    assert.doesNotMatch(policy, /^frame-ancestors\s*=/m);
     assert.equal(existsSync(at("site", "_csp")), false);
 });
 
@@ -67,7 +70,7 @@ test("the document says host-only, and every file it names is in the site", () =
     assert.match(html, /<meta name="psibase-plugins" content="host-only" \/>/);
     const named = [...html.matchAll(/(?:src|href)="([^"]+)"/g)].map((m) => m[1]);
     const own = named.filter((name) => !name.startsWith("/common/"));
-    assert.deepEqual(named.filter((name) => name.startsWith("/common/")).sort(), ["/common/common-lib.js", "/common/preferences.js"]);
+    assert.deepEqual(named.filter((name) => name.startsWith("/common/")).sort(), ["/common/civility.css", "/common/civility.js", "/common/common-lib.js", "/common/preferences.js", "/common/veil.js"]);
     for (const name of own) assert.ok(existsSync(at("site", name)), name);
     // The order the page needs: the decisions, then the layer that acts on them, then the page.
     const scripts = [...html.matchAll(/<script[^>]* src="(js\/[^"]+)"/g)].map((m) => m[1]);

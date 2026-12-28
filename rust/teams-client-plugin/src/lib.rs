@@ -39,6 +39,7 @@
 mod github;
 pub mod fold;
 pub mod parts;
+mod veil;
 
 pub use teams_client_api as api;
 
@@ -1417,12 +1418,9 @@ impl ApiHandler for Teams {
         if !message.parent.is_empty() && !is_id(&message.parent) {
             return Err(Error::new("that is not a message to answer"));
         }
-        let members = members_of(&joined);
-        let mut pictures = Vec::new();
-        if !message.pictures.is_empty() {
-            room().await?;
-        }
-        for picture in message.pictures {
+        civility::before("message", &text).await?;
+        // Validate the entire batch before any file is sealed or handed to Files.
+        for picture in &message.pictures {
             if picture.bytes.len() > api::MAX_PICTURE
                 || !matches!(
                     picture.mime.as_str(),
@@ -1435,6 +1433,14 @@ impl ApiHandler for Teams {
                     api::MAX_PICTURE / 1024
                 )));
             }
+            veil::check_image(picture.bytes.clone()).await?;
+        }
+        let members = members_of(&joined);
+        let mut pictures = Vec::new();
+        if !message.pictures.is_empty() {
+            room().await?;
+        }
+        for picture in message.pictures {
             let file = new_id()?;
             let sealed = seal_with(
                 &secret_of(&joined)?,
@@ -1491,6 +1497,7 @@ impl ApiHandler for Teams {
         if target.author != user {
             return Err(Error::new("only its author changes a message"));
         }
+        civility::before("message", &text).await?;
         let members = members_of(&joined);
         let mentions = text
             .split_whitespace()
@@ -1585,6 +1592,7 @@ impl ApiHandler for Teams {
                 api::MAX_TEAM_NAME
             )));
         }
+        civility::before("team", &name).await?;
         let joined = Joined {
             id: new_id()?,
             name,
@@ -1640,6 +1648,7 @@ impl ApiHandler for Teams {
                 api::MAX_ABOUT
             )));
         }
+        civility::before("channel", &format!("{name}\n{about}")).await?;
         read_team(&joined).await?;
         let taken = with_held(&team, |held| {
             let files: Vec<(&str, &Stored)> =
@@ -1780,10 +1789,16 @@ impl ApiHandler for Teams {
     }
 }
 
+mod civility;
+
 psibase_client_plugin::export! {
-    interfaces: [api::api::Tag, api::events::api::Tag],
+    interfaces: [api::api::Tag, api::events::api::Tag, civility::api::Tag, civility::events::api::Tag],
     tables: [],
     dispatch: |m: psibase_client_plugin::Incoming| async move {
+        if civility::handles(&m.method) {
+            return civility::api_dispatch(&civility::Local, &m.method, &m.body).await;
+        }
+
         api::api_dispatch(&Teams, &m.method, &m.body).await
     },
 }

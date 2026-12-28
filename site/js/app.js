@@ -31,6 +31,9 @@
         back: "M15 5l-7 7 7 7",
         close: "M6 6l12 12M18 6L6 18",
         people: "M9 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM3 19c0-3 3-5 6-5s6 2 6 5M17 11a2.5 2.5 0 1 0 0-5M17 14c2 0 4 2 4 5",
+        voice: "M6 3h3l1 5-2 2c1 3 3 5 6 6l2-2 5 1v3a3 3 0 0 1-3 3C10 21 3 14 3 6a3 3 0 0 1 3-3z",
+        video: "M4 5h10a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2zM16 10l6-4v12l-6-4",
+        check: "M5 12l4 4L19 6",
         smile: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM8.5 14c1 1.5 2.2 2 3.5 2s2.500-.5 3.500-2M9 10h.01M15 10h.01",
         picture: "M4 6h16v12H4zM4 15l4-4 4 4 3-3 5 5M15 9.500h.01",
         at: "M16 12a4 4 0 1 0-1.200 2.800c.700 1.200 4.200 1.200 4.200-2.800a7 7 0 1 0-3 5.700",
@@ -168,9 +171,9 @@
             h(
                 "div",
                 { class: "body" },
-                !inThread && line.parent ? h("button", { class: "replied", onclick: () => openThread(where, line.parent) }, "replied to a thread: ", h("span", {}, excerpt(where, line.parent))) : null,
+                !inThread && line.parent ? h("button", { class: "replied", onclick: () => openThread(where, line.parent) }, "replied to a thread: ", h("span", { "data-civility": "preview" }, excerpt(where, line.parent))) : null,
                 compact ? null : h("header", {}, h("b", {}, author.name), h("time", {}, rows.clock(line.at))),
-                h("p", {}, textOf(line), line.edited ? h("span", { class: "edited" }, " (edited)") : null),
+                h("p", { "data-civility": "message", "data-civ-author": line.author, "data-civ-item": line.author === state.me.account ? "" : line.id }, textOf(line), line.edited ? h("span", { class: "edited" }, " (edited)") : null),
                 line.pictures.map((p) => h("figure", {}, h("img", { src: p.src, alt: p.name, width: p.width, height: p.height, loading: "lazy" }), h("figcaption", {}, p.name))),
                 line.reactions.length ? reactions(line, where) : null,
                 !inThread && line.thread
@@ -231,19 +234,27 @@
     const PICTURE_BYTES = 400 * 1024;
     const smaller = async (file) => {
         const bitmap = await createImageBitmap(file);
-        const scale = Math.min(1, PICTURE_SIDE / Math.max(bitmap.width, bitmap.height));
-        let [width, height] = [Math.max(1, Math.round(bitmap.width * scale)), Math.max(1, Math.round(bitmap.height * scale))];
-        for (let attempt = 0; attempt < 8; attempt++) {
-            const canvas = document.createElement("canvas");
-            [canvas.width, canvas.height] = [width, height];
-            canvas.getContext("2d").drawImage(bitmap, 0, 0, width, height);
-            for (const type of ["image/webp", "image/jpeg"]) {
-                const blob = await new Promise((resolve) => canvas.toBlob(resolve, type, 0.82));
-                if (blob && blob.type === type && blob.size <= PICTURE_BYTES) return { name: file.name, mime: type, width, height, blob, src: URL.createObjectURL(blob) };
+        try {
+            const scale = Math.min(1, PICTURE_SIDE / Math.max(bitmap.width, bitmap.height));
+            let [width, height] = [Math.max(1, Math.round(bitmap.width * scale)), Math.max(1, Math.round(bitmap.height * scale))];
+            for (let attempt = 0; attempt < 8; attempt++) {
+                const canvas = document.createElement("canvas");
+                [canvas.width, canvas.height] = [width, height];
+                canvas.getContext("2d").drawImage(bitmap, 0, 0, width, height);
+                for (const type of ["image/webp", "image/jpeg"]) {
+                    const blob = await new Promise((resolve) => canvas.toBlob(resolve, type, 0.82));
+                    if (blob && blob.type === type && blob.size <= PICTURE_BYTES) {
+                        if (!window.Veil) throw new Error("Veil is unavailable. Nothing was uploaded.");
+                        await window.Veil.requireUpload(blob);
+                        return { name: file.name, mime: type, width, height, blob, src: URL.createObjectURL(blob) };
+                    }
+                }
+                [width, height] = [Math.max(1, Math.round(width * 0.75)), Math.max(1, Math.round(height * 0.75))];
             }
-            [width, height] = [Math.max(1, Math.round(width * 0.75)), Math.max(1, Math.round(height * 0.75))];
+            throw new Error("too large");
+        } finally {
+            bitmap.close();
         }
-        throw new Error("too large");
     };
 
     // ---- the composer ----
@@ -282,6 +293,7 @@
             popup.replaceChildren(...who.slice(0, 6).map((p, i) => h("li", { role: "option", class: i === 0 ? "first" : "", "data-account": p.account, onmousedown: (e) => (e.preventDefault(), choose(p.account)) }, avatar(p, "tiny"), h("b", {}, p.name), h("span", {}, `@${p.account}`), dot(p.here))));
         };
         const send = async () => {
+            if (file.disabled) return;
             const text = field.value.trim();
             if (!text && !pictures.length) return;
             const accounts = people().map((p) => p.account);
@@ -314,16 +326,20 @@
         // if the field is given it back.)
         if (also) also.addEventListener("change", () => field.focus());
         const file = h("input", { type: "file", accept: "image/png,image/jpeg,image/webp", hidden: true, multiple: true });
+        const sendButton = h("button", { type: "submit", class: "send", "aria-label": "Send", title: "Send" }, icon("send"));
         file.addEventListener("change", async () => {
             const chosen = [...file.files];
             file.value = "";
+            file.disabled = sendButton.disabled = true;
+            tray.append(h("span", { role: "status" }, "Checking pictures on this device…"));
             for (const f of chosen) {
                 try {
                     pictures.push(await smaller(f));
-                } catch {
-                    notice(`${f.name} is not a picture that can be sent`);
+                } catch (error) {
+                    notice(error.message || `${f.name} is not a picture that can be sent`);
                 }
             }
+            file.disabled = sendButton.disabled = false;
             drawTray();
             field.focus();
         });
@@ -346,7 +362,7 @@
                     h("button", { type: "button", "aria-label": "Add an emoji", title: "Add an emoji", onclick: (e) => pickEmoji(e.currentTarget, (emoji) => ((field.value += emoji), field.focus())) }, icon("smile")),
                     h("button", { type: "button", "aria-label": "Mention a teammate", title: "Mention a teammate", onclick: () => ((field.value += (field.value && !/\s$/.test(field.value) ? " " : "") + "@"), field.focus(), (field.selectionStart = field.value.length), suggest()) }, icon("at")),
                     also ? h("label", { class: "also", for: "also" }, also, `Also send to ${options.also}`) : h("span", { class: "grow" }),
-                    h("button", { type: "submit", class: "send", "aria-label": "Send", title: "Send" }, icon("send")),
+                    sendButton,
                 ),
             ),
         );
@@ -366,8 +382,12 @@
     };
     document.addEventListener("mousedown", (e) => popover && !popover.contains(e.target) && closePopover());
 
-    const dialog = (title, body, done) => {
-        const close = () => ((state.dialog = null), sheet.remove());
+    const dialog = (title, body, done, onClose) => {
+        const close = () => {
+            state.dialog = null;
+            sheet.remove();
+            onClose?.();
+        };
         const sheet = h(
             "div",
             { class: "sheet", role: "dialog", "aria-modal": "true", "aria-label": title, onmousedown: (e) => e.target === sheet && close() },
@@ -378,6 +398,96 @@
         const first = sheet.querySelector("input, textarea");
         if (first) first.focus();
         return close;
+    };
+    // Chat owns the call, including confirmation, local device permissions,
+    // incoming calls and hangup. Teams only reviews which people to pass on.
+    let closeCall = null;
+    const chooseCall = (mode, trigger) => {
+        if (state.dialog || state.view?.kind !== "conversation") return;
+        const c = conversation(state.view.id);
+        if (!c) return;
+        const owner = state.me.account, team = state.team.id;
+        const { MAX_CALL_PEERS, callAccount } = window.TeamsWays;
+        const visible = new Set(people().map((p) => p.account));
+        const choices = [...new Set(c.members)].filter((p) => p !== owner && visible.has(p) && callAccount(p));
+        if (!choices.length) return notice("There are no other members to call here.");
+        const selected = new Set(c.direct ? choices : []);
+        const controller = new AbortController();
+        const title = mode === "video" ? "Video call" : "Voice call";
+        let first;
+        closeCall = dialog(title, (close) => {
+            const problem = h("p", { class: "problem", role: "alert" });
+            const summary = h("p", { class: "call-summary", role: "status" });
+            const go = h("button", { type: "button", class: "primary" }, "Open Chat");
+            const options = new Map();
+            let busy = false;
+            const paint = () => {
+                go.disabled = busy || !selected.size;
+                go.replaceChildren(busy ? "Checking…" : "Open Chat");
+                for (const [account, choice] of options) {
+                    const yes = selected.has(account);
+                    choice.setAttribute("aria-pressed", yes ? "true" : "false");
+                    choice.disabled = busy || (!yes && selected.size >= MAX_CALL_PEERS);
+                }
+                const who = [...selected].map((p) => "@" + p).join(", ");
+                summary.replaceChildren(selected.size ? "Share " + who + " with Chat. " : "",
+                    selected.size > 1 ? "Chat will ask before creating a new group and starting the call."
+                        : selected.size ? "Confirm the call in Chat." : "Select up to three people.");
+            };
+            const option = (account) => {
+                const p = person(account);
+                const label = [avatar(p, "small"), h("span", {}, h("b", {}, p.name), h("small", {}, "@" + account))];
+                if (c.direct) return h("div", { class: "call-person" }, label);
+                const choice = h("button", {
+                    type: "button", class: "call-person", "data-call-peer": account, onclick: () => {
+                        if (busy || choice.disabled) return;
+                        if (!selected.delete(account)) selected.add(account);
+                        problem.replaceChildren();
+                        paint();
+                    },
+                }, label, icon("check"));
+                options.set(account, choice);
+                return choice;
+            };
+            go.addEventListener("click", async () => {
+                if (busy || !selected.size || controller.signal.aborted) return;
+                busy = true;
+                problem.replaceChildren();
+                paint();
+                try {
+                    await data.openCall({ owner, team, conversation: c.id, mode, peers: [...selected] }, controller.signal);
+                    if (!controller.signal.aborted) close();
+                } catch (error) {
+                    if (controller.signal.aborted) return;
+                    busy = false;
+                    paint();
+                    problem.replaceChildren(...wordsOf(error));
+                }
+            });
+            const list = h("div", { class: "call-list" }, choices.map(option));
+            first = options.values().next().value || go;
+            paint();
+            return h("div", { class: "details call-picker" },
+                c.direct ? null : h("h3", {}, "Call people in ", label(c)),
+                list, summary, problem,
+                h("footer", {}, h("button", { type: "button", class: "quiet", onclick: close }, "Cancel"), go));
+        }, null, () => {
+            controller.abort();
+            closeCall = null;
+            trigger.focus();
+        });
+        first.focus();
+    };
+    const callButtons = (c) => {
+        if (!data.openCall || !c.members.some((p) => p !== state.me.account)) return null;
+        return h("div", { class: "call-actions", role: "group", "aria-label": "Call in Chat" },
+            ["voice", "video"].map((mode) => {
+                const title = mode === "voice" ? "Voice call" : "Video call";
+                return h("button", {
+                    type: "button", class: "plain", "aria-label": title, title, "data-call": mode,
+                    onclick: (e) => chooseCall(mode, e.currentTarget),
+                }, icon(mode));
+            }));
     };
     const formDialog = (title, fields, button, submit) =>
         dialog(title, (close) => {
@@ -656,6 +766,7 @@
                 back("side"),
                 c.direct ? h("span", { class: "who" }, avatar(c.person, "small"), dot(c.person.here)) : null,
                 h("div", { class: "title" }, h("h2", {}, label(c)), c.about ? h("small", {}, c.about) : null),
+                callButtons(c),
                 h("button", { class: "plain members", "aria-label": "Members and details", title: "Members and details", onclick: () => details(c) }, icon("people"), h("span", {}, String(c.members.length))),
             ),
             lines,
@@ -676,8 +787,8 @@
                     "button",
                     { class: "entry", onclick: open },
                     h("small", {}, c ? label(c) : `# ${entry.conversation}`),
-                    shown ? h("span", { class: "first" }, h("b", {}, person(shown.author).name), " ", shown.text) : h("span", { class: "first" }, entry.text),
-                    entry.last ? h("span", { class: "last" }, h("b", {}, person(entry.last.author).name), " ", entry.last.text, h("time", {}, rows.ago(entry.last.at, " · "))) : null,
+                    shown ? h("span", { class: "first", "data-civility":"preview", "data-civ-author":shown.author }, h("b", {}, person(shown.author).name), " ", shown.text) : h("span", { class: "first", "data-civility":"preview" }, entry.text),
+                    entry.last ? h("span", { class: "last", "data-civility":"preview", "data-civ-author":entry.last.author }, h("b", {}, person(entry.last.author).name), " ", entry.last.text, h("time", {}, rows.ago(entry.last.at, " · "))) : null,
                 ),
             );
         };
@@ -830,9 +941,16 @@
     data.on("changed", changed);
     data.on("teams", changed);
     data.on("presence", changed);
+    data.on("session", () => closeCall?.());
+    window.addEventListener("pagehide", () => closeCall?.());
     // (Where the person has to decide something in another app first (room in their files, say), Home shows that
     // app's page over this one and the call waits: nothing for this page to draw.)
-    document.addEventListener("keydown", (e) => e.key === "Escape" && (closePopover(), state.thread && !state.dialog && closeThread()));
+    document.addEventListener("keydown", (e) => {
+        if (e.key !== "Escape") return;
+        if (closeCall) return closeCall();
+        closePopover();
+        if (state.thread && !state.dialog) closeThread();
+    });
     // A press whose reading was refused (a conversation that cannot be opened, say): said in words here, wherever
     // the press was, so that nothing fails silently with the old picture left on screen.
     window.addEventListener("unhandledrejection", (e) => (e.preventDefault(), notice(String((e.reason && e.reason.message) || e.reason), e.reason && e.reason.detail)));

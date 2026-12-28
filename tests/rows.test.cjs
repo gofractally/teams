@@ -287,6 +287,17 @@ const noticeOf = (page) => {
     return [notice.nodes[0].textContent, behind ? words(behind.querySelector("p")) : ""];
 };
 
+each("Reconsider leaves the draft intact in the message composer", async (me) => {
+    const refused = "Civility: review your draft before sending.";
+    const page = await open(layerOf(me, { general: [] }, { send: async () => { throw Error(refused); } }));
+    const [form] = page.all(".main form.composer");
+    const field = form.querySelector("textarea");
+    field.value = "  Let me think about that.  ";
+    await form.listeners.submit[0]({ preventDefault() {} });
+    assert.equal(page.page.state.notice, refused);
+    assert.equal(field.value, "  Let me think about that.  ");
+});
+
 test("one row, drawn or said not to be: what was drawn is handed on as it is; what cannot be is stood in for, and what the machinery said is told", () => {
     const made = { a: "row" };
     const calls = [];
@@ -535,4 +546,59 @@ each("a thread that is open when its first message goes (past the conversation's
     layer.tell("changed");
     await page.settle();
     assert.deepEqual([page.all(".thread").length, page.root.getAttribute("data-pane")], [0, "side"]);
+});
+
+test("choose people explicitly for a channel call, enforce the mesh limit, cancel or review", async () => {
+    const requests = [];
+    const layer = layerOf("alice", {}, { openCall: async (call) => requests.push(call) });
+    const team = await layer.team();
+    for (const account of ["dan", "ed"]) {
+        team.people.push({ account, name: account });
+        team.channels[0].members.push(account);
+    }
+    const page = await open(layer);
+    const picker = () => page.body.querySelector(".call-picker");
+    const select = (account) => page.press(picker().querySelector('[data-call-peer="' + account + '"]'));
+    await page.press(page.all('[data-call="video"]')[0]);
+    assert.equal(picker().querySelector(".primary").disabled, true);
+    assert.equal(picker().querySelector('[data-call-peer="alice"]'), null);
+    await select(BOBBY);
+    await select(CAROL);
+    await select("dan");
+    assert.equal(picker().querySelector('[data-call-peer="ed"]').disabled, true);
+    await select(CAROL);
+    await select("ed");
+    assert.match(words(picker()), /ask before creating a new group/);
+    await page.press(picker().querySelector(".quiet"));
+    assert.equal(picker(), null);
+    assert.deepEqual(requests, []);
+    await page.press(page.all('[data-call="voice"]')[0]);
+    await select("dan");
+    await select(BOBBY);
+    await page.press(picker().querySelector(".primary"));
+    assert.deepEqual(requests, [{ owner: "alice", team: "t1", conversation: "general", mode: "voice", peers: ["dan", BOBBY] }]);
+    assert.equal(picker(), null);
+    assert.deepEqual(layer.sent, []);
+});
+
+test("a direct call is reviewed first, shows a refusal, and closes on session change", async () => {
+    const requests = [];
+    const layer = layerOf("alice", {}, { openCall: async (call) => {
+        requests.push(call);
+        throw new Error("Chat is not installed.");
+    } });
+    const page = await open(layer, "?open=@" + BOBBY + "&call=voice");
+    const picker = () => page.body.querySelector(".call-picker");
+    assert.equal(picker(), null);
+    assert.deepEqual(requests, []);
+    await page.press(page.all('[data-call="video"]')[0]);
+    assert.match(words(picker()), /Bobby Stone/);
+    assert.doesNotMatch(words(picker()), /Carol Reed/);
+    assert.deepEqual(requests, []);
+    await page.press(picker().querySelector(".primary"));
+    assert.deepEqual(requests, [{ owner: "alice", team: "t1", conversation: "@" + BOBBY, mode: "video", peers: [BOBBY] }]);
+    assert.match(words(picker()), /Chat is not installed/);
+    assert.equal(picker().querySelector(".primary").disabled, false);
+    layer.tell("session");
+    assert.equal(picker(), null);
 });
