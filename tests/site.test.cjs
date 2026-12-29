@@ -16,15 +16,15 @@ test("the standalone listing and project agree on the app, site and components",
     assert.equal(lock.format, 2);
     assert.equal(lock.profile, "pside-units");
     assert.match(lock.handle, /^b[a-z2-7]{58}$/);
-    assert.match(project, /^account = "teamlab"$/m);
+    assert.match(project, /^account = "teams"$/m);
     assert.match(project, /^\[pages\]\s+source = "site"$/m);
-    assert.equal(profile.name, "Teams Lab");
+    assert.equal(profile.name, "Teams");
     assert.equal(profile.category, "social");
     assert.ok(profile.summary && Buffer.byteLength(profile.summary) <= 100);
     assert.ok(profile.name && Buffer.byteLength(profile.name) <= 40);
     for (const file of ["appstore/img/icon.svg", "appstore/listing.md", "terms-of-service.md", "site/message-schema", "site/index.html"])
         assert.ok(existsSync(at(file)), file);
-    for (const [role, name] of [["service", "teamlab"], ["plugin", "teams-client-plugin"], ["cli", "teams-cli-view"]]) {
+    for (const [role, name] of [["service", "teams"], ["plugin", "teams-client-plugin"], ["cli", "teams-cli-view"]]) {
         const root = "rust/" + name;
         assert.equal(project.split("[" + role + "]").length, 2);
         assert.ok(project.includes("[" + role + "]\nsource = \"" + root + "\""));
@@ -35,6 +35,20 @@ test("the standalone listing and project agree on the app, site and components",
             assert.ok(code.includes("serve_site"));
         } else assert.ok(code.includes("psibase_client_plugin::export!"));
     }
+});
+
+test("the installed app, live notes, events and call handoff share the Teams identity", () => {
+    const manifest = JSON.parse(read("site", "manifest.webmanifest"));
+    const calls = JSON.parse(read("tests", "calls.users.json"));
+    const api = read("rust", "teams-client-api", "src", "lib.rs");
+    assert.equal(manifest.name, "Teams");
+    assert.equal(manifest.short_name, "Teams");
+    assert.match(read("site", "index.html"), /<title>Teams<\/title>/);
+    assert.match(api, /enum TeamsWire:\s*app\s*=\s*"teams"/);
+    assert.match(api, /pub trait Api\s*=\s*"teams"/);
+    assert.match(api, /pub trait Api\s*=\s*"teams\.events"/);
+    assert.equal(calls.app, "teams");
+    assert.equal(calls.frame.schema, "site/message-schema");
 });
 
 test("only the site policy overrides live in the project and pages frame nothing", () => {

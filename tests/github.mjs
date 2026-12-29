@@ -7,7 +7,7 @@ import { existsSync } from 'node:fs';
 const {chromium} = await import('playwright-core').catch(() => import('playwright'));
 const file = path => readFile(new URL(path, import.meta.url));
 const fake = await file('./github-fixture.js');
-const origin = 'https://teamlab.test';
+const origin = 'https://teams.test';
 const site = path => {
   assert.match(path,/^[a-zA-Z0-9_-]+(?:\/[a-zA-Z0-9_-]+)*\.[a-zA-Z0-9]+$/);
   return file('../site/'+path);

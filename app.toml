@@ -1,7 +1,7 @@
-account = "teamlab"
+account = "teams"
 
 [service]
-source = "rust/teamlab"
+source = "rust/teams"
 
 [cli]
 source = "rust/teams-cli-view"

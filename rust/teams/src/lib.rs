@@ -8,7 +8,7 @@
 //! the pages, the client plugin and the terminal view are served from, and
 //! which the store lists (the package's postinstall and postboot).
 
-#[psibase::service(name = "teamlab")]
+#[psibase::service(name = "teams")]
 #[allow(non_snake_case)]
 pub mod service {
     use psibase::*;

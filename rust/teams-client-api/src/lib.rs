@@ -184,13 +184,13 @@ pub struct Wrote {
 psibase_client_plugin::messages! {
     /// The app's live notes: the file `/message-schema` of its site says
     /// these, and the dock passes nothing else for the app.
-    pub enum TeamsWire: app = "teamlab", version = 1 {
+    pub enum TeamsWire: app = "teams", version = 1 {
         clear Wrote("wrote") => Wrote, max = 16;
     }
 }
 
 interface! {
-    pub trait Api = "teamlab" {
+    pub trait Api = "teams" {
         fn login(user: String, service: String, chain: String);
 
         /// Who is signed in.
@@ -266,7 +266,7 @@ interface! {
 pub mod events {
     use super::*;
     interface! {
-        pub trait Api = "teamlab.events" {
+        pub trait Api = "teams.events" {
             /// What is shown of this team may have changed: read it again.
             fn changed(team: String);
             /// The list of teams changed.
@@ -282,13 +282,11 @@ pub mod events {
 mod tests {
     use psibase_client_plugin::message::Messages;
 
-    /// The site serves `/message-schema` from a file of the package (`../../site-settings/message-schema`): it is
-    /// what the notes above pack to, byte for byte. After changing a note, write it again:
-    /// `cargo run -p teams-client-api --example message-schema > Teams/site-settings/message-schema`.
+    /// The published PSSZ schema must match the live notes for this account.
     #[test]
     fn the_site_s_message_schema_is_what_the_notes_pack_to() {
         assert_eq!(
-            &include_bytes!("../../../site-settings/message-schema")[..],
+            &include_bytes!("../../../site/message-schema")[..],
             &super::TeamsWire::published()[..]
         );
     }

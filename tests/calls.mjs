@@ -30,7 +30,7 @@ const fake = `
         throw Error("Unexpected call "+method);
     }});
 `;
-const origin = "https://teamlab.example.test";
+const origin = "https://teams.example.test";
 const failures = [];
 try {
     const page = await browser.newPage({ serviceWorkers: "block", viewport: { width: 1060, height: 740 } });

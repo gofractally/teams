@@ -1,4 +1,4 @@
-# Teams Lab
+# Teams
 
 A standalone PsiDE project for team conversations, channels, threads and direct messages. It includes the web interface, a client plugin for sealed member files and GitHub access, the terminal view, the site service and its App Store listing. The service serves files. Conversations stay in participants’ files.
 
@@ -8,9 +8,13 @@ Open the `gofractally/teams` checkout in PsiDE and choose **Tests** → **Run al
 
 The checks cover rendering, malformed messages, call invitations, typed fields, routing and package metadata. GitHub requests use local fixtures.
 
-## Voice and video
+## Voice and video calls
 
-Choose a call in a direct conversation or pick up to three people in your current channel. Teams checks the account and room roster before opening Chat in Home. The handoff contains the requested call type, your account and the selected accounts. Chat confirms the participants before requesting devices. Group confirmation creates a Chat group. Private room history stays in Teams. Both sides need the updated Chat app online with Home media access and browser permission. A Teams-only member without Chat cannot join this way.
+In a direct message or channel, choose **Voice call** or **Video call**. A channel lets you select up to three other team members. Review their accounts and choose **Open Chat**. Chat asks for confirmation before starting a call or creating a group for multiple participants. The group is a separate Chat conversation. Nobody else in the channel is invited.
+
+Teams rechecks membership and the signed-in account through its existing client plugin before using Home to open Chat. The route carries the caller, the selected accounts and the voice or video choice. Team names, channel identifiers and message contents stay in Teams. Closing the chooser or changing accounts cancels a pending handoff. Chat handles device access, ringing, answering, muting and hanging up. Use a compatible Chat installation in Home for everyone on the call. A call invitation does not grant access to a team.
+
+Run `node tests/calls.mjs` with Playwright or playwright-core installed to check the desktop and mobile flows using a simulated dock. The test intercepts page requests locally and uses no camera or microphone.
 
 Use `tests/calls.users.json` with PsiDE's multi-user test runner. Each of three isolated frames checks its signed-in plugin identity before using the production route builder. These 12 checks cover valid handoffs, restricted rooms and stale or invalid selections using a sample roster. They stop before launching Chat. The Chat project has complementary call and media tests.
 
@@ -24,9 +28,9 @@ These are personal client settings. They do not enforce a network posting policy
 
 ## Run in PsiDE
 
-Use PsiDE with the **units** SDK installed. In **My projects**, choose **Open from GitHub**, enter `gofractally/teams` on `main` and choose **Clone with Git**. You can also open this folder or clone **Teams Lab**. Choose **Run in Home → Build & run in Home**. The first run includes two Rust compilations for each output and takes several minutes. Use **Build log** to follow the compiler. The signed-in development account is `deskdev`.
+Use PsiDE with the **units** SDK installed. In **My projects**, choose **Open from GitHub**, enter `gofractally/teams` on `main` and choose **Clone with Git**. You can also open this folder or clone **Teams**. Choose **Run in Home → Build & run in Home**. The first run includes two Rust compilations for each output and takes several minutes. Use **Build log** to follow the compiler. The signed-in development account is `deskdev`.
 
-This copy targets `@teamlab` so it can coexist with the network package at `@teams`. Its plugin interface and live message schema use the same isolated identity. Messages and invitations from the original app do not automatically migrate. Do not point a development build at a production account. Use test data on the local chain.
+The service, plugin, live message schema and member files all use `@teams`. Keep this identity when upgrading an existing Teams installation so members retain access to their team files and invitations. Use test data on a local chain for development.
 
 ### Build from the terminal
 
@@ -40,14 +44,6 @@ psidk verify ../teams-release --report json
 ```
 
 The lock selects the bundled compiler. The project uses neither a separate Cargo checkout nor a package registry at build time. The release contains the exact source, service, schema, plugin, terminal module, UI and store files. The checked-in `schema.bin` files describe two external data interfaces. `site/message-schema` is the published TeamsWire definition for this app account. Update these data files when changing those interfaces. No compiled application Wasm is checked in.
-
-## Voice and video calls
-
-In a direct message or channel, choose **Voice call** or **Video call**. A channel lets you select up to three other team members. Review their accounts and choose **Open Chat**. Chat asks for confirmation before starting a call or creating a group for multiple participants. The group is a separate Chat conversation. Nobody else in the channel is invited.
-
-Teams rechecks membership and the signed-in account through its existing client plugin before using Home to open Chat. The route carries the caller, the selected accounts and the voice or video choice. Team names, channel identifiers and message contents stay in Teams. Closing the chooser or changing accounts cancels a pending handoff. Chat handles device access, ringing, answering, muting and hanging up. Use a compatible Chat installation in Home for everyone on the call. A call invitation does not grant access to a team.
-
-Run `node tests/calls.mjs` with Playwright or playwright-core installed to check the desktop and mobile flows using a simulated dock. The test intercepts page requests locally and uses no camera or microphone.
 
 ## GitHub commits
 

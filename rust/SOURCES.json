@@ -1,14 +1,14 @@
 {
   "format": 1,
   "source": "https://github.com/gofractally/psibase",
-  "account": "teamlab",
+  "account": "teams",
   "files": {
-    "rust/teamlab/src/lib.rs": {
+    "rust/teams/src/lib.rs": {
       "source": "packages/user/Teams/service/src/lib.rs",
       "upstreamSha256": "6f0dbac75bd36a5cd4455fb1821652e67043d274864ef2768c9cd1e5ba8acddd",
-      "sha256": "0e2eccfd9c206681926fba1724207c636e547fd166f0571858ee49080a79e4f4"
+      "sha256": "6f0dbac75bd36a5cd4455fb1821652e67043d274864ef2768c9cd1e5ba8acddd"
     },
-    "rust/teamlab/src/tests.rs": {
+    "rust/teams/src/tests.rs": {
       "source": "packages/user/Teams/service/src/tests.rs",
       "upstreamSha256": "04cf2267252bded5073ec320b86ee90fadc1caea8f6c803d2b3ac2dc09ab5b81",
       "sha256": "04cf2267252bded5073ec320b86ee90fadc1caea8f6c803d2b3ac2dc09ab5b81"
@@ -16,7 +16,7 @@
     "rust/teams-client-api/src/lib.rs": {
       "source": "packages/user/Teams/client-plugin/api/src/lib.rs",
       "upstreamSha256": "20b25cd19b97393f32829d06c5976a2fdd814563c5e997744bf240cc0be7a8bc",
-      "sha256": "231f5886a5b030c6b461ee5a29c3a8df4fb190c9e37a05b4e4ddc9e8cec8a7b7"
+      "sha256": "2e45f47eda18ea29b69ad6462ef29b1e42c9088fbf8eb9d17c8d4d952ef35d0d"
     },
     "rust/teams-client-api/src/typed.rs": {
       "source": "packages/user/Teams/client-plugin/api/src/typed.rs",
@@ -26,7 +26,7 @@
     "rust/teams-cli-view/src/lib.rs": {
       "source": "packages/user/Teams/cli-view/src/lib.rs",
       "upstreamSha256": "2ea98ee6f03c090b1c356add03c819c730c0790df51cc416797b469033d2fde5",
-      "sha256": "2ea98ee6f03c090b1c356add03c819c730c0790df51cc416797b469033d2fde5"
+      "sha256": "546ce5b3c20c219d0b4b575683d67cba8bea7ab00bea99a9049d3aa719e773af"
     },
     "rust/psibase_app_keys/src/ask.rs": {
       "source": "rust/psibase_app_keys/src/ask.rs",
@@ -106,7 +106,7 @@
     "rust/teams-client-plugin/src/lib.rs": {
       "source": "packages/user/Teams/client-plugin/src/lib.rs",
       "upstreamSha256": "35f9250d898dbe1853544c5726c73a4a232154d4d865c1a00b2d2f59dd34e5d2",
-      "sha256": "97aaf8c3f5ae9f635ca4be2622386a262dcbd437d75f76aedbac9763e372ae52"
+      "sha256": "6c54ac64972eabdbc0cbb90fbb005d86635a45a2bb4bcd251ff049a6085fea50"
     },
     "rust/teams-client-plugin/src/parts.rs": {
       "source": "packages/user/Teams/client-plugin/src/parts.rs",
@@ -116,6 +116,14 @@
     "rust/teams-client-plugin/src/github.rs": {
       "source": "local",
       "sha256": "86720b9970d73c02897377370d0a6802fa771d3a360c0da9b6a509236254b953"
+    },
+    "rust/teams-client-plugin/src/civility.rs": {
+      "source": "local",
+      "sha256": "8584edf7c077bc72e6818b307dbe01c994c82adb394cf0f2ca0b43a82289b114"
+    },
+    "rust/teams-client-plugin/src/veil.rs": {
+      "source": "local",
+      "sha256": "182d6e9cb65b6570ba6d73c79544293ca3d0127505cb78a16eb2d9b0f0999b94"
     }
   }
 }
