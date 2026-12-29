@@ -1,6 +1,6 @@
-//! TEAMS ON A TERMINAL: the app as a text screen (`clpsi <app>`).
+//! TEAMS ON A TERMINAL: the app as a text screen (`psicl <app>`).
 //!
-//! A view is only a view. This file and the page (../../site/js/app.js) are
+//! A view is only a view. This file and the page (../../ui/app.ts) are
 //! two faces of one app: both ask the same client plugin the same things
 //! (`teams`, `team`, `lines`, `send`, …) and neither holds a key, reads a
 //! file or opens a connection.
@@ -114,14 +114,15 @@ fn rows_of(line: &Line, team: &Team, width: usize) -> Vec<Row<'static>> {
         ))];
     }
     let mut head = vec![Span::styled(name, bold)];
-    if !line.parent.is_empty() {
+    if line.parent.is_some() {
         head.push(Span::styled("  replied in a thread", dim));
     }
     if line.edited {
         head.push(Span::styled("  (edited)", dim));
     }
     let mut rows = vec![Row::from(head)];
-    for part in civility_term::text(&line.text, &line.author, "message", &line.id).split('\n') {
+    let item: String = line.id.iter().map(|b| format!("{b:02x}")).collect();
+    for part in civility_term::text(&line.text, &line.author, "message", &item).split('\n') {
         let mut row = String::new();
         for word in part.split(' ') {
             if !row.is_empty() && row.chars().count() + 1 + word.chars().count() > width {
@@ -357,7 +358,13 @@ async fn reload(again: bool) {
                 let list = conversations(team);
                 conversation = with(|shown| shown.at.min(list.len().saturating_sub(1)));
                 if let Some((name, _)) = list.get(conversation) {
-                    lines = plugin().lines(id, name.clone()).await?;
+                    lines = plugin().lines(id.clone(), name.clone()).await?;
+                    // (The person is looking at these lines: they are read. The plugin keeps how far.)
+                    if let Some(newest) = lines.last() {
+                        let _ = plugin()
+                            .mark_read(id, name.clone(), newest.id.clone())
+                            .await;
+                    }
                 }
             }
             with(|shown| {
@@ -378,7 +385,7 @@ async fn reload(again: bool) {
 }
 
 /// The team and the conversation that are open, as the plugin calls them.
-fn open() -> Option<(String, String)> {
+fn open() -> Option<([u8; 16], String)> {
     with(|shown| {
         let team = shown.team.as_ref()?;
         Some((
@@ -584,7 +591,7 @@ impl ViewHandler for View {
 
 /// What the plugin tells its views.
 impl EventsHandler for View {
-    async fn changed(&self, team: String) -> Result<()> {
+    async fn changed(&self, team: [u8; 16]) -> Result<()> {
         if with(|shown| shown.team.as_ref().is_some_and(|open| open.id == team)) {
             reload(false).await;
         }
@@ -598,6 +605,11 @@ impl EventsHandler for View {
 
     /// A live note for teammates: a terminal has no introducer to send it by. They read it when they look next.
     async fn tell(&self, _to: Vec<String>, _bytes: Vec<u8>) -> Result<()> {
+        Ok(())
+    }
+
+    /// What waits for the person in the app, for its icon: a terminal view draws none.
+    async fn badge_changed(&self, _badge: pcp::badge::Badge) -> Result<()> {
         Ok(())
     }
 }

@@ -1,18 +1,10 @@
 // Each sandbox gets its own signed-in Teams plugin and the production
 // selection validator. Only the team snapshot is synthetic. Stop at the
 // route that Home would open, without requesting media or dialing Chat.
-import "../site/js/ways.js";
+import { callPath } from "../ui/ways.ts";
 
-type Frame = { user: string; plugin(method: string): Promise<unknown> };
+type Frame = { user: string; plugin(method: "session"): Promise<{account:string}> };
 type Selection = { conversation: string; mode: "voice" | "video"; peers: string[]; owner?: string };
-
-declare global {
-    interface Window {
-        TeamsWays: {
-            callPath(owner: string, team: object, request: Selection & { owner: string; team: string }): string;
-        };
-    }
-}
 
 export default function calls({ user, plugin }: Frame) {
     const members = ["alice", "bob", "carol"];
@@ -24,10 +16,10 @@ export default function calls({ user, plugin }: Frame) {
     };
     return {
         async route(selection: Selection) {
-            const { account } = await plugin("session") as { account: string };
+            const { account } = await plugin("session");
             if (account !== user) throw Error("Wrong Teams session for this frame");
             const request = { ...selection, owner: selection.owner ?? user, team: team.id };
-            const path = window.TeamsWays.callPath(account, team, request);
+            const path = callPath(account, team, request);
             return { path };
         },
     };

@@ -8,13 +8,21 @@ Open the `gofractally/teams` checkout in PsiDE and choose **Tests** → **Run al
 
 The checks cover rendering, malformed messages, call invitations, typed fields, routing and package metadata. GitHub requests use local fixtures.
 
+## Live messages, calls and device sync
+
+Choose **Go live** in a direct conversation to send temporary messages or share audio. Both participants start muted. TeamsWire v3 uses a 16-byte session ID, authenticated device routes and optional read receipts. See [Live sessions](LIVE.md).
+
+Home can sync private drafts, read positions and recently viewed messages between unlocked devices on the same account and chain. See [Device sync](SYNC.md). The full conversation history and membership remain in Files. Home receives generic notifications for direct messages and mentions. Open Teams to view their contents.
+
+Use a Home and Supervisor build with packed PSSZ, live peers and device sync. Run the three multi-user suites in tests with the matching browser runner. The device and peer suites exercise two devices, isolation, invitations, audio and receipts. For the native tests run `python3 tests/native-check.py --psibase PATH_TO_PSIBASE --psio PATH_TO_PSIO` with the revisions described by the runner.
+
 ## Voice and video calls
 
 In a direct message or channel, choose **Voice call** or **Video call**. A channel lets you select up to three other team members. Review their accounts and choose **Open Chat**. Chat asks for confirmation before starting a call or creating a group for multiple participants. The group is a separate Chat conversation. Nobody else in the channel is invited.
 
 Teams rechecks membership and the signed-in account through its existing client plugin before using Home to open Chat. The route carries the caller, the selected accounts and the voice or video choice. Team names, channel identifiers and message contents stay in Teams. Closing the chooser or changing accounts cancels a pending handoff. Chat handles device access, ringing, answering, muting and hanging up. Use a compatible Chat installation in Home for everyone on the call. A call invitation does not grant access to a team.
 
-Run `node tests/calls.mjs` with Playwright or playwright-core installed to check the desktop and mobile flows using a simulated dock. The test intercepts page requests locally and uses no camera or microphone.
+Run `node tests/calls.mts` with Playwright or playwright-core installed to check the desktop and mobile flows using a simulated dock. The test intercepts page requests locally and uses no camera or microphone.
 
 Use `tests/calls.users.json` with PsiDE's multi-user test runner. Each of three isolated frames checks its signed-in plugin identity before using the production route builder. These 12 checks cover valid handoffs, restricted rooms and stale or invalid selections using a sample roster. They stop before launching Chat. The Chat project has complementary call and media tests.
 
@@ -54,8 +62,8 @@ This optional feature requires a compatible `@github` provider and Vault in the 
 ## Repository boundaries
 
 - `app.toml` declares the account, build targets and site policy. `pside.lock` pins the SDK.
-- `site/` contains the plain web app and Home integration. `appstore/`, `profile.json` and `terms-of-service.md` supply the listing.
+- `ui/` contains the typed application. `site/` contains the web page, static assets and PSSZ message schema. `appstore/`, `profile.json` and `terms-of-service.md` supply the listing.
 - `rust/` includes application and platform interface sources. `rust/SOURCES.json` records origins and hashes at extraction. The GitHub reader uses a small typed subset of the provider’s API.
 - `tests/` contains the standalone tests. No live GitHub repository, personal tokens or production credentials are needed.
 
-The project is derived from the Teams package in gofractally/psibase at dcea9c728f779e3fd1c2b515b4c639d3470f5dba. It uses the integrated Teams version without the experimental DeviceStore changes. Preserve LICENSE when redistributing.
+The project is derived from the Teams package in gofractally/psibase at dcea9c728f779e3fd1c2b515b4c639d3470f5dba. The runtime in `site/teams-client.js` supplies the packed CommonApi interface missing from the pinned compiler. To rebuild it use `tools/build-client.sh` with the matching Psibase tree. Preserve LICENSE when redistributing.

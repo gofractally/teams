@@ -1,5 +1,6 @@
 {
   "app": "teams",
+  "transport": "pssz",
   "plugin": "client/client-plugin.wasm",
   "users": ["alice", "bob", "carol"],
   "frame": {

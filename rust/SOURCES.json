@@ -16,17 +16,17 @@
     "rust/teams-client-api/src/lib.rs": {
       "source": "packages/user/Teams/client-plugin/api/src/lib.rs",
       "upstreamSha256": "20b25cd19b97393f32829d06c5976a2fdd814563c5e997744bf240cc0be7a8bc",
-      "sha256": "2e45f47eda18ea29b69ad6462ef29b1e42c9088fbf8eb9d17c8d4d952ef35d0d"
+      "sha256": "59af1d4ea7b225aa7dbb356c3cd333e1c719c97707fce45cf308ef2cf9573059"
     },
     "rust/teams-client-api/src/typed.rs": {
       "source": "packages/user/Teams/client-plugin/api/src/typed.rs",
       "upstreamSha256": "acf92c7ccdc6f1c33e0331b8ea096a22c5a21e76b9999cbc9b20eb2571268daa",
-      "sha256": "acf92c7ccdc6f1c33e0331b8ea096a22c5a21e76b9999cbc9b20eb2571268daa"
+      "sha256": "703000cd889559d16e428333d1101f9d496c22606f1fb8e521a5c11a0d613af0"
     },
     "rust/teams-cli-view/src/lib.rs": {
       "source": "packages/user/Teams/cli-view/src/lib.rs",
       "upstreamSha256": "2ea98ee6f03c090b1c356add03c819c730c0790df51cc416797b469033d2fde5",
-      "sha256": "546ce5b3c20c219d0b4b575683d67cba8bea7ab00bea99a9049d3aa719e773af"
+      "sha256": "03f70874b8062c9815490e2626ad1aae4b76052af17df3a9eca609c69762bef1"
     },
     "rust/psibase_app_keys/src/ask.rs": {
       "source": "rust/psibase_app_keys/src/ask.rs",
@@ -101,12 +101,12 @@
     "rust/teams-client-plugin/src/fold.rs": {
       "source": "packages/user/Teams/client-plugin/src/fold.rs",
       "upstreamSha256": "1b38a40b2566e88facd856d257402d184d8729cd3aa5cbbe0b93201a998cc4c1",
-      "sha256": "1b38a40b2566e88facd856d257402d184d8729cd3aa5cbbe0b93201a998cc4c1"
+      "sha256": "4e60dc7b4b35e86a591a5b525866044e0880822545b87ce23600dcaa4b7df2bb"
     },
     "rust/teams-client-plugin/src/lib.rs": {
       "source": "packages/user/Teams/client-plugin/src/lib.rs",
       "upstreamSha256": "35f9250d898dbe1853544c5726c73a4a232154d4d865c1a00b2d2f59dd34e5d2",
-      "sha256": "6c54ac64972eabdbc0cbb90fbb005d86635a45a2bb4bcd251ff049a6085fea50"
+      "sha256": "0a3e659fd99499919017b4328c9dcd09992738bb5fa0520758006e61746e43d5"
     },
     "rust/teams-client-plugin/src/parts.rs": {
       "source": "packages/user/Teams/client-plugin/src/parts.rs",
@@ -115,7 +115,7 @@
     },
     "rust/teams-client-plugin/src/github.rs": {
       "source": "local",
-      "sha256": "86720b9970d73c02897377370d0a6802fa771d3a360c0da9b6a509236254b953"
+      "sha256": "68ca1c045d3d4bc0146d47dec13669587397b84f4f87baca45ca6449d6fffc2e"
     },
     "rust/teams-client-plugin/src/civility.rs": {
       "source": "local",
@@ -123,7 +123,39 @@
     },
     "rust/teams-client-plugin/src/veil.rs": {
       "source": "local",
-      "sha256": "182d6e9cb65b6570ba6d73c79544293ca3d0127505cb78a16eb2d9b0f0999b94"
+      "sha256": "960071725b7cbcde644b9b8f60301f54a2492475d1fcd9364456cf9e80e1496c"
+    },
+    "rust/teams-cli-view/tests/screen.rs": {
+      "source": "local",
+      "sha256": "c76ac82017d7258a3182fdc4844706a1e1c60f431f594307bf139e2a32bbdacc"
+    },
+    "rust/teams-cli-view/src/civility_term.rs": {
+      "source": "local",
+      "sha256": "247188698f91d646bac3417219345c516cd2dd0ba58a2b605813a08b29769f50"
+    },
+    "rust/teams-client-plugin/tests/badge.rs": {
+      "source": "local",
+      "sha256": "58fa981462d311c9af6764bbc34ac31f31a1ac967de47e68fa1223f2fd940f77"
+    },
+    "rust/teams-client-plugin/tests/devices.rs": {
+      "source": "local",
+      "sha256": "fc6081c5952e44f5e2ac4bdc87bfb93e757109dd392da4fa64ae038b194a958b"
+    },
+    "rust/teams-client-plugin/src/badge.rs": {
+      "source": "local",
+      "sha256": "b807b0f4ee69afdccbcc17039caeb160c1b66da4a6adfc5b5916635f34006119"
+    },
+    "rust/teams-client-plugin/src/legacy.rs": {
+      "source": "local",
+      "sha256": "d8de346c6f9e3da49b20e3599d4c00a251dc7239dee02ede69e05bea9b0bfabb"
+    },
+    "rust/teams-client-plugin/src/shared.rs": {
+      "source": "local",
+      "sha256": "35a85844500a8a3f898013c7cfaca8891d2304bc646ba13eb8dbf8750b047049"
+    },
+    "rust/teams-client-plugin/tests/common/mod.rs": {
+      "source": "local",
+      "sha256": "a8166bc4437b463668d4510aa460a447368bc7f1a4a0b2fa7c85c750d2034c80"
     }
   }
 }

@@ -1,18 +1,18 @@
 // Browser adapter for the subset of node:test and node:assert/strict used by
-// the four suites. Each parent reports its children's outcome, as in Node.
+// the suites. Each parent reports its children's outcome, as in Node.
 type Task = () => unknown;
 type Test = { name: string; run: Task; children?: Test[] };
 type Outcome = { name: string; error: string; assertions: number };
 const suites = new Map<string, Test[]>();
 let assertions = 0;
 
-function equal(a: any, b: any): boolean {
+function equal(a: unknown, b: unknown): boolean {
     if (Object.is(a, b)) return true;
     if (a === null || b === null || typeof a !== "object" || typeof b !== "object") return false;
     if (Object.getPrototypeOf(a) !== Object.getPrototypeOf(b)) return false;
-    if (Array.isArray(a) && a.length !== b.length) return false;
+    if (Array.isArray(a) && (!Array.isArray(b) || a.length !== b.length)) return false;
     const keys = Object.keys(a);
-    return keys.length === Object.keys(b).length && keys.every(k => Object.hasOwn(b, k) && equal(a[k], b[k]));
+    return keys.length === Object.keys(b).length && keys.every(k => Object.hasOwn(b, k) && equal(Reflect.get(a, k), Reflect.get(b, k)));
 }
 function show(value: unknown) {
     try { return (JSON.stringify(value) ?? String(value)).slice(0, 280); }
@@ -31,8 +31,8 @@ export const assert = {
     doesNotMatch: (a: string, re: RegExp, msg?: string) => check(typeof a === "string" && !re.test(a), msg ?? "Unexpected " + re),
     async rejects(task: Promise<unknown>, expected: Record<string, unknown>) {
         try { await task; }
-        catch (error: any) {
-            return check(Object.entries(expected).every(([k, v]) => equal(error?.[k], v)), "Unexpected refusal " + error);
+        catch (error) {
+            return check(Object.entries(expected).every(([k, v]) => error instanceof Object && equal(Reflect.get(error, k), v)), "Unexpected refusal " + error);
         }
         check(false, "The request should have been refused");
     },
@@ -41,7 +41,7 @@ export const assert = {
 export function suite(name: string) {
     const tests: Test[] = [];
     suites.set(name, tests);
-    const test = (name: string, run: Task) => tests.push({ name, run });
+    const test = (name: string, run: Task) => { tests.push({ name, run }); };
     test.group = (name: string, rows: [string, Task][]) => {
         const children = rows.map(([label, run]) => ({ name: name + " › " + label, run }));
         tests.push({ name, children, run: () => {} }, ...children);

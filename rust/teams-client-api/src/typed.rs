@@ -1,7 +1,7 @@
 //! WHAT A PERSON TYPES WHERE A NAME HAS A FORM, PUT INTO THAT FORM. Nobody is
 //! asked to fix capitals, spaces or a character that is not allowed: a view
 //! shows the value as it will be used, as it is typed. The pages do the
-//! same in `site/js/typed.js`; the two are held to one table of cases.
+//! same in `ui/typed.ts`; the two are held to one table of cases.
 
 use crate::MAX_CHANNEL_NAME;
 
@@ -51,7 +51,7 @@ pub fn done(text: &str) -> &str {
 mod tests {
     use super::*;
 
-    // (The rows of tests/typed.test.cjs, which holds the pages' conversion to the same.)
+    // (The rows of tests/typed.test.mts, which holds the pages' conversion to the same.)
     #[test]
     fn a_channel_s_name_is_put_in_its_form() {
         for (typed, shown) in [

@@ -1,9 +1,9 @@
 // One pending warning, owned by the app plugin. The editor retains the draft.
 (async () => {
     "use strict";
-    const { account, clientPlugin, siblingUrl } = await import("/common/common-lib.js");
+    const { account, clientPlugin, siblingUrl } = await import("/teams-client.js");
     await account.ready;
-    const plugin = clientPlugin();
+    const plugin = clientPlugin({ transport: "pssz", bytes: "binary" });
     if (typeof plugin.callAs !== "function" || typeof HTMLDialogElement === "undefined" ||
         typeof HTMLDialogElement.prototype.showModal !== "function") return;
 

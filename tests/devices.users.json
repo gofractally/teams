@@ -1,0 +1,99 @@
+{
+  "app": "teams",
+  "transport": "pssz",
+  "plugin": "client/client-plugin.wasm",
+  "users": [
+    "mac",
+    "phone",
+    "carol"
+  ],
+  "devices": {
+    "mac": "alice",
+    "phone": "alice",
+    "carol": "carol"
+  },
+  "home": true,
+  "fixtures": {
+    "mac": {
+      "pub": [
+        {
+          "label": "personal",
+          "value": "0353affbc67923a2d9e995be322cfa34c66096a18fe029427e18b6fe8b52aad0f1"
+        }
+      ],
+      "decap": [
+        {
+          "key": {
+            "kind": "plain",
+            "label": "personal"
+          },
+          "eph": "0353affbc67923a2d9e995be322cfa34c66096a18fe029427e18b6fe8b52aad0f1",
+          "context": "7465616d732f312f706572736f6e616c",
+          "secret": "99049721fe7106d6849d03c8c17d90a57c24168c13bc36554d5c313537b4dc6a"
+        }
+      ],
+      "rows": [
+        {
+          "table": "shared/v1/Recent",
+          "key": "ab9439488f4b57db2435b284d195cf1d0feae16d55365acf07fe9f909834361bede913bb5960bbbc6dc9dcc8e9207b20",
+          "value": "34000000ab9439488f4b57db2435b284d195cf1d0feae16d55365acf07fe9f909834361bede913bb5960bbbc6dc9dcc8e9207b203400000011d95fad23fb731bd206996077b3356efad18168f0513f99904d031c34c28392939e948f611b254011cb0a1797112883e79da35e39deb326b8aa58062c5eba23ccde9e248ba7e74ce0c897ea7e6083e8e9d2ff5fb9e8b4bbd892f25ef6f26e43c94000b04eaccc0c134e37a58b000fae27478083da57c7b8fe44a667dd02093b35ac6aa7f4f24d9a2218bcb53f8124841302005a9ee834bb8d29cbb1da64"
+        },
+        {
+          "table": "shared/v1/Recent",
+          "key": "ab9439488f4b57db2435b284d195cf1da97d146debfc798766ecf8927917bd0d621eafb5f90761eab937edda805704b2",
+          "value": "34000000ab9439488f4b57db2435b284d195cf1da97d146debfc798766ecf8927917bd0d621eafb5f90761eab937edda805704b2340000006f85c603d6d52434d7c629a004f6a46746eacb283fa694540f6622613e02174b2ab633772322b20720a469c43a8906837f0ec7f08174e2d7fe69d5b2f1385ab5dd58ab933a635292777f91917cbfc19cd4a06ccaad6202d74a0598954b5edb008e8117ed59ada0ab387d4beb35e8a1f431593bcb90898c80eecca21bbe6903d60ea012879fc787bbfcf66220ea1a99fe30b80fe881ad862c4bf8"
+        }
+      ]
+    },
+    "phone": {
+      "pub": [
+        {
+          "label": "personal",
+          "value": "0353affbc67923a2d9e995be322cfa34c66096a18fe029427e18b6fe8b52aad0f1"
+        }
+      ],
+      "decap": [
+        {
+          "key": {
+            "kind": "plain",
+            "label": "personal"
+          },
+          "eph": "0353affbc67923a2d9e995be322cfa34c66096a18fe029427e18b6fe8b52aad0f1",
+          "context": "7465616d732f312f706572736f6e616c",
+          "secret": "99049721fe7106d6849d03c8c17d90a57c24168c13bc36554d5c313537b4dc6a"
+        }
+      ]
+    }
+  },
+  "steps": [
+    {"as": "phone", "online": false},
+    {"as": "phone", "status": {"online": false, "peers": 0, "pluginLoaded": false}},
+    {"as": "mac", "seed": true},
+    {"as": "mac", "call": "cached_lines", "args": {"team": "6a13f95f4bf850a4ace2e9c3d8eafc2a", "conversation": "@bob"}, "expect": {"length": 1, "0.author": "bob", "0.text": "Bring my compass"}},
+    {"as": "mac", "call": "set_draft", "args": {"team": "6a13f95f4bf850a4ace2e9c3d8eafc2a", "conversation": "@bob", "text": "Want to walk back together?"}},
+    {"as": "mac", "call": "drafts", "args": {"team": "6a13f95f4bf850a4ace2e9c3d8eafc2a"}, "expect": {"length": 1, "0.conversation": "@bob", "0.text": "Want to walk back together?"}},
+    {"as": "mac", "closeApp": true},
+    {"as": "mac", "status": {"pluginLoaded": false}},
+    {"as": "phone", "online": true},
+    {"as": "phone", "status": {"peers": 1, "synced": true, "pluginLoaded": false}},
+    {"as": "mac", "status": {"peers": 1, "synced": true, "pluginLoaded": false}},
+    {"as": "carol", "status": {"online": true, "peers": 0, "received": 0}},
+    {"as": "carol", "introductions": 0},
+    {"as": "phone", "call": "drafts", "args": {"team": "6a13f95f4bf850a4ace2e9c3d8eafc2a"}, "expect": {"length": 1, "0.conversation": "@bob", "0.text": "Want to walk back together?"}},
+    {"as": "phone", "call": "cached_lines", "args": {"team": "6a13f95f4bf850a4ace2e9c3d8eafc2a", "conversation": "general"}, "expect": {"length": 1, "0.author": "bob", "0.text": "Meeting by the river", "0.id": "f3b169ca5571080e52e4b4041b41da47"}},
+    {"as": "phone", "call": "cached_lines", "args": {"team": "6a13f95f4bf850a4ace2e9c3d8eafc2a", "conversation": "@bob"}, "expect": {"length": 1, "0.author": "bob", "0.text": "Bring my compass", "0.id": "5d0f6da732010ebfb68ac4aa14c08531"}},
+    {"as": "mac", "call": "cached_unread", "args": {"team": "6a13f95f4bf850a4ace2e9c3d8eafc2a", "conversation": "@bob"}, "expect": {"conversation": "@bob", "count": 1}},
+    {"as": "phone", "call": "mark_read", "args": {"team": "6a13f95f4bf850a4ace2e9c3d8eafc2a", "conversation": "@bob", "line": "5d0f6da732010ebfb68ac4aa14c08531"}},
+    {"as": "mac", "event": "changed", "count": 1, "expect": {"team": "6a13f95f4bf850a4ace2e9c3d8eafc2a"}},
+    {"as": "mac", "call": "cached_unread", "args": {"team": "6a13f95f4bf850a4ace2e9c3d8eafc2a", "conversation": "@bob"}, "expect": {"count": 0}, "wait": true},
+    {"as": "mac", "call": "cached_unread", "args": {"team": "6a13f95f4bf850a4ace2e9c3d8eafc2a", "conversation": "general"}, "expect": {"count": 1}},
+    {"as": "phone", "call": "set_draft", "args": {"team": "6a13f95f4bf850a4ace2e9c3d8eafc2a", "conversation": "@bob", "text": ""}},
+    {"as": "mac", "call": "drafts", "args": {"team": "6a13f95f4bf850a4ace2e9c3d8eafc2a"}, "expect": {"length": 0}, "wait": true},
+    {"as": "carol", "status": {"online": true, "peers": 0, "received": 0}},
+    {"as": "carol", "introductions": 0},
+    {"as": "carol", "call": "cached_lines", "args": {"team": "6a13f95f4bf850a4ace2e9c3d8eafc2a", "conversation": "general"}, "expect": {"length": 0}},
+    {"as": "carol", "call": "cached_lines", "args": {"team": "6a13f95f4bf850a4ace2e9c3d8eafc2a", "conversation": "@bob"}, "expect": {"length": 0}},
+    {"as": "carol", "call": "drafts", "args": {"team": "6a13f95f4bf850a4ace2e9c3d8eafc2a"}, "expect": {"length": 0}},
+    {"as": "carol", "call": "cached_unread", "args": {"team": "6a13f95f4bf850a4ace2e9c3d8eafc2a", "conversation": "@bob"}, "expect": {"count": 0}}
+  ]
+}

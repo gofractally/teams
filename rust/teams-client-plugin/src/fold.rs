@@ -12,16 +12,25 @@
 //! them in: a set of channels, a set of members, and lines ordered by
 //! (time said, id).
 
+use psibase_client_plugin::names::AccountNumber;
 use psio::{PsszPack, PsszUnpack, ToPsszSchema};
 use std::collections::{BTreeMap, BTreeSet};
-use teams_client_api::{Channel, Found, Line, Picture, Reaction, Thread, MAX_LINES, MAX_MEMBERS};
+use teams_client_api::{
+    Channel, Found, Id, Line, Picture, Reaction, Thread, MAX_LINES, MAX_MEMBERS,
+};
 
-pub const TEXT: u8 = 0;
-pub const EDIT: u8 = 1;
-pub const REACT: u8 = 2;
-/// How long the conversation's messages are kept, from now on (`text`: the
-/// days as a number; empty: forever). See [`cutoff`].
-pub const KEEP: u8 = 3;
+/// The retention event contains an actual day count (zero means forever).
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, PsszPack, PsszUnpack, ToPsszSchema)]
+pub enum Kind {
+    #[default]
+    Text,
+    Edit,
+    React,
+    Keep(u32),
+}
+pub const TEXT: Kind = Kind::Text;
+pub const EDIT: Kind = Kind::Edit;
+pub const REACT: Kind = Kind::React;
 /// `Stored::v` / `StoredDirect::v` of a part that is CLOSED whatever its
 /// size: one that was full and was stored again without what was past the
 /// limit. (Any other part says 1 and is closed once it is full.)
@@ -40,7 +49,7 @@ pub struct StoredChannel {
 pub struct StoredPicture {
     pub name: String,
     pub mime: String,
-    pub file: String,
+    pub file: Id,
     pub width: u32,
     pub height: u32,
 }
@@ -48,19 +57,19 @@ pub struct StoredPicture {
 /// One thing a member said: a message ([`TEXT`]), new words for a message
 /// of their own ([`EDIT`]: `target`, `text`), a reaction put or taken
 /// back ([`REACT`]: `target`, `emoji`, `on`), or how long the conversation
-/// keeps its messages from now on ([`KEEP`]: `text`).
+/// keeps its messages from now on ([`Kind::Keep`]: days).
 #[derive(Debug, Clone, Default, PartialEq, Eq, PsszPack, PsszUnpack, ToPsszSchema)]
 pub struct Entry {
-    pub id: String,
+    pub id: Id,
     pub conv: String,
     pub at_ms: u64,
-    pub kind: u8,
+    pub kind: Kind,
     pub text: String,
     pub mentions: Vec<String>,
     pub pictures: Vec<StoredPicture>,
-    pub parent: String,
+    pub parent: Option<Id>,
     pub also: bool,
-    pub target: String,
+    pub target: Id,
     pub emoji: String,
     pub on: bool,
 }
@@ -164,18 +173,18 @@ pub fn makers(files: &[(&str, &Stored)]) -> BTreeMap<String, String> {
 // those that were also sent to the conversation. (An answer is newer than
 // what it answers, so no answer goes before its thread does.)
 
-/// The days a [`KEEP`] entry says (0: forever). None: it says nothing readable.
+/// The days a [`Kind::Keep`] entry says (0: forever). None: it says nothing readable.
 pub fn keep_days(entry: &Entry) -> Option<u32> {
-    match entry.text.as_str() {
-        "" => Some(0),
-        days => days.parse().ok(),
+    match entry.kind {
+        Kind::Keep(days) if teams_client_api::KEEP_DAYS.contains(&days) => Some(days),
+        _ => None,
     }
 }
 
 /// A change of how long a conversation keeps its messages.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Kept {
-    pub id: String,
+    pub id: Id,
     pub at_ms: u64,
     pub by: String,
     pub days: u32,
@@ -185,7 +194,7 @@ pub struct Kept {
 pub fn kept(files: &Files, conv: &str, may: &dyn Fn(&str) -> bool) -> Vec<Kept> {
     let mut all: Vec<Kept> = Vec::new();
     for (author, entries) in files.iter().filter(|(author, _)| may(author)) {
-        for e in entries.iter().filter(|e| e.kind == KEEP && e.conv == conv) {
+        for e in entries.iter().filter(|e| e.conv == conv) {
             if let Some(days) = keep_days(e) {
                 all.push(Kept {
                     id: e.id.clone(),
@@ -224,7 +233,7 @@ pub fn cutoff(changes: &[Kept], now: u64) -> u64 {
 /// be left out of its writer's files. (A change of the limit is never past
 /// it: it is how the limit is known.)
 pub fn past(entry: &Entry, cutoff: u64) -> bool {
-    entry.kind != KEEP && entry.at_ms < cutoff
+    !matches!(entry.kind, Kind::Keep(_)) && entry.at_ms < cutoff
 }
 
 /// What a part of a member's file holds, without what is past its
@@ -245,26 +254,26 @@ pub fn sweep(entries: &[Entry], line_of: &dyn Fn(&str) -> u64) -> (Vec<Entry>, V
 pub fn fold(
     files: &Files,
     conv: &str,
-    saved: &BTreeSet<String>,
+    saved: &BTreeSet<Id>,
     changes: &[Kept],
     cutoff: u64,
 ) -> Vec<Line> {
     // The first messages of threads that are past the limit: their answers go with them.
-    let gone: BTreeSet<&str> = files
+    let gone: BTreeSet<Id> = files
         .iter()
         .flat_map(|(_, entries)| entries.iter())
         .filter(|e| e.kind == TEXT && e.conv == conv && e.at_ms < cutoff)
-        .map(|e| e.id.as_str())
+        .map(|e| e.id)
         .collect();
     // The messages. Of two with one id the earlier stands (an id is 16
     // random bytes: a second one is somebody's copy).
-    let mut lines: BTreeMap<&str, Line> = BTreeMap::new();
+    let mut lines: BTreeMap<Id, Line> = BTreeMap::new();
     for (author, entries) in files {
         for e in entries.iter().filter(|e| {
             e.kind == TEXT
                 && e.conv == conv
                 && e.at_ms >= cutoff
-                && !gone.contains(e.parent.as_str())
+                && !e.parent.is_some_and(|p| gone.contains(&p))
         }) {
             let line = Line {
                 id: e.id.clone(),
@@ -289,39 +298,37 @@ pub fn fold(
                 saved: saved.contains(&e.id),
                 ..Line::default()
             };
-            match lines.get(e.id.as_str()) {
+            match lines.get(&e.id) {
                 Some(held) if (held.at_ms, &held.author) <= (line.at_ms, &line.author) => {}
                 _ => {
-                    lines.insert(&e.id, line);
+                    lines.insert(e.id, line);
                 }
             }
         }
     }
     // New words: only from the file of the message's own author; the latest holds.
-    let mut edited: BTreeMap<&str, u64> = BTreeMap::new();
+    let mut edited: BTreeMap<Id, u64> = BTreeMap::new();
     // Reactions: for each (message, emoji, account) what that account said last.
-    let mut reacted: BTreeMap<(&str, &str, &str), (u64, bool)> = BTreeMap::new();
+    let mut reacted: BTreeMap<(Id, &str, &str), (u64, bool)> = BTreeMap::new();
     for (author, entries) in files {
         for e in entries.iter().filter(|e| e.conv == conv) {
             match e.kind {
                 EDIT => {
-                    let Some(line) = lines.get_mut(e.target.as_str()) else {
+                    let Some(line) = lines.get_mut(&e.target) else {
                         continue;
                     };
                     if line.author != *author
-                        || edited
-                            .get(e.target.as_str())
-                            .is_some_and(|at| *at >= e.at_ms)
+                        || edited.get(&e.target).is_some_and(|at| *at >= e.at_ms)
                     {
                         continue;
                     }
-                    edited.insert(&e.target, e.at_ms);
+                    edited.insert(e.target, e.at_ms);
                     line.text = e.text.clone();
                     line.mentions = e.mentions.clone();
                     line.edited = true;
                 }
                 REACT => {
-                    let key = (e.target.as_str(), e.emoji.as_str(), *author);
+                    let key = (e.target, e.emoji.as_str(), *author);
                     if reacted.get(&key).is_none_or(|(at, _)| *at < e.at_ms) {
                         reacted.insert(key, (e.at_ms, e.on));
                     }
@@ -331,7 +338,7 @@ pub fn fold(
         }
     }
     for ((target, emoji, account), (_, on)) in reacted {
-        let Some(line) = lines.get_mut(target) else {
+        let Some(line) = lines.get_mut(&target) else {
             continue;
         };
         if !on {
@@ -360,13 +367,16 @@ pub fn fold(
     );
     all.sort_by(|a, b| (a.at_ms, &a.id).cmp(&(b.at_ms, &b.id)));
     // What each thread holds, said on its first message.
-    let answers: Vec<(String, u64, String)> = all
+    let answers: Vec<(Option<Id>, u64, String)> = all
         .iter()
-        .filter(|l| !l.parent.is_empty())
+        .filter(|l| l.parent.is_some())
         .map(|l| (l.parent.clone(), l.at_ms, l.author.clone()))
         .collect();
     for line in all.iter_mut() {
-        for (_, at, author) in answers.iter().filter(|(parent, _, _)| *parent == line.id) {
+        for (_, at, author) in answers
+            .iter()
+            .filter(|(parent, _, _)| *parent == Some(line.id))
+        {
             line.thread_count += 1;
             line.thread_last_ms = *at;
             if !line.thread_people.contains(author) {
@@ -382,7 +392,7 @@ pub fn fold(
 pub fn shown(all: Vec<Line>) -> Vec<Line> {
     let mut lines: Vec<Line> = all
         .into_iter()
-        .filter(|l| l.parent.is_empty() || l.also)
+        .filter(|l| l.parent.is_none() || l.also)
         .collect();
     if lines.len() > MAX_LINES {
         lines.drain(..lines.len() - MAX_LINES);
@@ -390,11 +400,84 @@ pub fn shown(all: Vec<Line>) -> Vec<Line> {
     lines
 }
 
-pub fn thread(all: &[Line], root: &str) -> Option<Thread> {
+pub fn thread(all: &[Line], root: &Id) -> Option<Thread> {
     Some(Thread {
-        root: all.iter().find(|l| l.id == root)?.clone(),
-        replies: all.iter().filter(|l| l.parent == root).cloned().collect(),
+        root: all.iter().find(|l| l.id == *root)?.clone(),
+        replies: all
+            .iter()
+            .filter(|l| l.parent == Some(*root))
+            .cloned()
+            .collect(),
     })
+}
+
+// ---- what the person has not viewed ----
+//
+// HOW FAR A CONVERSATION WAS READ is kept FOR EACH AUTHOR: the latest time
+// of a message of theirs that the person viewed ([`Marks`]). A message's
+// time is its author's word and nobody else's, so it is held against that
+// author's own earlier word and nobody else's: a teammate whose clock is
+// behind is not read before they wrote, and one who stamps a message with a
+// year that has not come puts only their own later messages out of sight.
+
+/// How far a conversation was read: an author's account NUMBER -> the
+/// latest time (`at_ms`) of a message of theirs that the person viewed.
+pub type Marks = BTreeMap<u64, u64>;
+
+/// An account's number, from the name its file is kept under.
+pub fn number(account: &str) -> Option<u64> {
+    AccountNumber::from_text(account).map(|number| number.value)
+}
+
+/// Whether a line of [`fold`]'s answer is a MESSAGE THE CONVERSATION ITSELF
+/// SHOWS: no change of the limit, and no answer that is only in its thread.
+pub fn is_message(line: &Line) -> bool {
+    line.history_days.is_none() && (line.parent.is_none() || line.also)
+}
+
+/// Whether a line names the account `me` (its number) among those it mentions.
+pub fn mentions(line: &Line, me: u64) -> bool {
+    line.mentions.iter().any(|m| number(m) == Some(me))
+}
+
+/// THE MESSAGES OF A CONVERSATION THE PERSON HAS NOT VIEWED, oldest first:
+/// those of [`fold`]'s answer that another account wrote later than what
+/// was read of that author. `me`: the person's account number.
+pub fn unread<'a>(all: &'a [Line], me: u64, marks: &Marks) -> Vec<&'a Line> {
+    all.iter()
+        .filter(|line| is_message(line))
+        .filter(|line| {
+            number(&line.author).is_some_and(|author| {
+                author != me && marks.get(&author).is_none_or(|read| line.at_ms > *read)
+            })
+        })
+        .collect()
+}
+
+/// WHAT VIEWING THE CONVERSATION AS FAR AS `line` (a line's id) READS:
+/// `marks`, and for each other author the latest time of a message of
+/// theirs that stands at or before that line in [`fold`]'s answer. Nothing
+/// that was read is unread again. None: no such line is there.
+pub fn viewed(all: &[Line], line: &Id, me: u64, marks: &Marks) -> Option<Marks> {
+    let at = all.iter().position(|l| l.id == *line)?;
+    let mut now = marks.clone();
+    for seen in all[..=at].iter().filter(|l| is_message(l)) {
+        if let Some(author) = number(&seen.author).filter(|author| *author != me) {
+            let read = now.entry(author).or_default();
+            *read = (*read).max(seen.at_ms);
+        }
+    }
+    Some(now)
+}
+
+/// Two readings of one conversation as one: for each author the later.
+pub fn both(a: &Marks, b: &Marks) -> Marks {
+    let mut all = a.clone();
+    for (author, at) in b {
+        let read = all.entry(*author).or_default();
+        *read = (*read).max(*at);
+    }
+    all
 }
 
 /// The threads of a conversation that `me` wrote in or is mentioned in.
@@ -402,7 +485,7 @@ pub fn threads_of(conversation: &str, all: &[Line], me: &str) -> Vec<Found> {
     all.iter()
         .filter(|l| l.thread_count > 0)
         .filter_map(|root| {
-            let replies: Vec<&Line> = all.iter().filter(|l| l.parent == root.id).collect();
+            let replies: Vec<&Line> = all.iter().filter(|l| l.parent == Some(root.id)).collect();
             let mine = root.author == me
                 || root.mentions.iter().any(|m| m == me)
                 || replies.iter().any(|r| r.author == me);
@@ -419,9 +502,14 @@ pub fn threads_of(conversation: &str, all: &[Line], me: &str) -> Vec<Found> {
 mod tests {
     use super::*;
 
+    fn fixture(text: &str) -> Id {
+        let mut id = [0; 16];
+        id[..text.len()].copy_from_slice(text.as_bytes());
+        id
+    }
     fn text(id: &str, at: u64, words: &str) -> Entry {
         Entry {
-            id: id.into(),
+            id: fixture(id),
             conv: "dev".into(),
             at_ms: at,
             kind: TEXT,
@@ -429,7 +517,7 @@ mod tests {
             ..Entry::default()
         }
     }
-    fn none() -> BTreeSet<String> {
+    fn none() -> BTreeSet<Id> {
         BTreeSet::new()
     }
 
@@ -451,11 +539,11 @@ mod tests {
     fn only_the_author_s_own_file_changes_a_message_s_words() {
         let a = [text("a1", 10, "as written")];
         let forged = Entry {
-            id: "x".into(),
+            id: fixture("x"),
             conv: "dev".into(),
             at_ms: 20,
             kind: EDIT,
-            target: "a1".into(),
+            target: fixture("a1"),
             text: "not what alice said".into(),
             ..Entry::default()
         };
@@ -483,11 +571,11 @@ mod tests {
     fn a_reaction_is_what_its_account_said_last() {
         let a = [text("a1", 10, "ship it")];
         let react = |at, on| Entry {
-            id: format!("r{at}"),
+            id: fixture(&format!("r{at}")),
             conv: "dev".into(),
             at_ms: at,
             kind: REACT,
-            target: "a1".into(),
+            target: fixture("a1"),
             emoji: "👍".into(),
             on,
             ..Entry::default()
@@ -515,11 +603,11 @@ mod tests {
         let a = [text("a1", 10, "question")];
         let b = [
             Entry {
-                parent: "a1".into(),
+                parent: Some(fixture("a1")),
                 ..text("b1", 20, "quiet answer")
             },
             Entry {
-                parent: "a1".into(),
+                parent: Some(fixture("a1")),
                 also: true,
                 ..text("b2", 30, "loud answer")
             },
@@ -527,7 +615,7 @@ mod tests {
         let all = fold(&[("alice", &a), ("bob", &b)], "dev", &none(), &[], 0);
         let channel: Vec<String> = shown(all.clone()).into_iter().map(|l| l.text).collect();
         assert_eq!(channel, ["question", "loud answer"]);
-        let t = thread(&all, "a1").unwrap();
+        let t = thread(&all, &fixture("a1")).unwrap();
         assert_eq!(
             (t.root.thread_count, t.root.thread_last_ms, t.replies.len()),
             (2, 30, 2)
@@ -551,11 +639,14 @@ mod tests {
     const D: u64 = DAY_MS;
     fn keep(id: &str, at: u64, days: &str) -> Entry {
         Entry {
-            id: id.into(),
+            id: fixture(id),
             conv: "dev".into(),
             at_ms: at,
-            kind: KEEP,
-            text: days.into(),
+            kind: Kind::Keep(if days.is_empty() {
+                0
+            } else {
+                days.parse().unwrap_or(u32::MAX)
+            }),
             ..Entry::default()
         }
     }
@@ -634,7 +725,7 @@ mod tests {
         assert_eq!(
             cutoff(
                 &[Kept {
-                    id: "k".into(),
+                    id: fixture("k"),
                     at_ms: 200 * D,
                     by: "alice".into(),
                     days: 1
@@ -654,16 +745,16 @@ mod tests {
         ];
         let b = [
             Entry {
-                parent: "root-old".into(),
+                parent: Some(fixture("root-old")),
                 also: true,
                 ..text("b1", 109 * D, "new answer to the old question")
             },
             Entry {
-                parent: "root-new".into(),
+                parent: Some(fixture("root-new")),
                 ..text("b2", 108 * D + 1, "answer that will be old first")
             },
             Entry {
-                parent: "root-new".into(),
+                parent: Some(fixture("root-new")),
                 ..text("b3", 112 * D, "later answer")
             },
         ];
@@ -715,11 +806,11 @@ mod tests {
             vec![
                 text("a2", 104 * D, "day 104"),
                 Entry {
-                    id: "e1".into(),
+                    id: fixture("e1"),
                     conv: "dev".into(),
                     at_ms: 104 * D + 1,
                     kind: EDIT,
-                    target: "a2".into(),
+                    target: fixture("a2"),
                     text: "day 104, edited".into(),
                     ..Entry::default()
                 },
@@ -741,7 +832,7 @@ mod tests {
                 })
                 .collect::<Vec<_>>()
         };
-        let ids = |ids: &[&str]| ids.iter().map(|id| id.to_string()).collect::<Vec<_>>();
+        let ids = |ids: &[&str]| ids.iter().map(|id| fixture(id)).collect::<Vec<_>>();
         // Day 106: nothing is 7 days old yet. No part has anything to lose.
         assert!(at(106 * D).iter().all(|(_, gone)| *gone == 0));
         // Day 108: day 100's message is past the line. The change of the limit and random's line stay in part 0.
