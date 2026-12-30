@@ -9,6 +9,7 @@ path = "src/lib.rs"
 crate-type = ["cdylib", "rlib"]
 
 [dependencies]
+civility-term = { path = "../../libraries/civility-term" }
 psibase_client_plugin = "*"
 psio = "*"
 teams-client-api = { path = "../teams-client-api" }

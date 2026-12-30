@@ -16,6 +16,8 @@ Home can sync private drafts, read positions and recently viewed messages betwee
 
 Use a Home and Supervisor build with packed PSSZ, live peers and device sync. Run the three multi-user suites in tests with the matching browser runner. The device and peer suites exercise two devices, isolation, invitations, audio and receipts. For the native tests run `python3 tests/native-check.py --psibase PATH_TO_PSIBASE --psio PATH_TO_PSIO` with the revisions described by the runner.
 
+**Native prerequisite** — Even with `--source`, the runner needs Psinet’s `tools/native-workspace.py` and `tools/app-deps.py`. For a standalone clone, pass `--psinet /path/to/psinet` unless Psibase is checked out at `psinet/psibase`. By default it reads the exact provider commits from the local Psinet mirrors. To supply the libraries yourself, use `--source DIR` with a directory of CID folders or a project containing `libraries/`. Pin verification runs in a temporary cache using `psidk` on PATH or `--psidk /path/to/psidk`.
+
 ## Voice and video calls
 
 In a direct message or channel, choose **Voice call** or **Video call**. A channel lets you select up to three other team members. Review their accounts and choose **Open Chat**. Chat asks for confirmation before starting a call or creating a group for multiple participants. The group is a separate Chat conversation. Nobody else in the channel is invited.

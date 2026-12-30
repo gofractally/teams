@@ -1,0 +1,71 @@
+{
+  "format": 1,
+  "interfaces": {},
+  "packages": {
+    "libraries/civility-client": {
+      "publisher": "civility",
+      "handle": "bafybeial5o2hfj5yrhgop5qavi2kpeheqtlqx4oehslcqyuwjbyjvtk7aa",
+      "revision": "9d3ef25a2ad05870cb43de7a5efce2ca39b8e500",
+      "locations": [
+        "https://github.com/gofractally/civility/tree/9d3ef25a2ad05870cb43de7a5efce2ca39b8e500/libraries/civility-client"
+      ]
+    },
+    "libraries/civility-term": {
+      "publisher": "civility",
+      "handle": "bafybeid77jxroo6xnvtvntrmvpssyyou5x2oaggego63hjdak52u7qekoy",
+      "revision": "9d3ef25a2ad05870cb43de7a5efce2ca39b8e500",
+      "locations": [
+        "https://github.com/gofractally/civility/tree/9d3ef25a2ad05870cb43de7a5efce2ca39b8e500/libraries/civility-term"
+      ]
+    },
+    "libraries/contacts-key-schema": {
+      "publisher": "contacts",
+      "handle": "bafybeigo2se2qfs4zoaj4fdntrmc5z7ccpn4f7jcxi4eywzkpkz45sq24y",
+      "revision": "6ca392508f7874050b133939ee3d2d32b800af17",
+      "locations": [
+        "https://github.com/gofractally/contacts/tree/6ca392508f7874050b133939ee3d2d32b800af17/libraries/contacts-key-schema"
+      ]
+    },
+    "libraries/ipfs-client-api": {
+      "publisher": "ipfs",
+      "handle": "bafybeig4poigvu3uei6xygovkup2iwwyxb4t3dtcdorhggnadpjjqxht2y",
+      "revision": "bd72d0a53ec7bb6ae03e8266acd451f6fa4852a6",
+      "locations": [
+        "https://github.com/gofractally/ipfs/tree/bd72d0a53ec7bb6ae03e8266acd451f6fa4852a6/libraries/ipfs-client-api"
+      ]
+    },
+    "libraries/key-roots-client-api": {
+      "publisher": "contacts",
+      "handle": "bafybeib5wnnzoxnovw5x3knu2amzjuhjk5hs55oo3cqh7wxnnzdz23zbg4",
+      "revision": "6ca392508f7874050b133939ee3d2d32b800af17",
+      "locations": [
+        "https://github.com/gofractally/contacts/tree/6ca392508f7874050b133939ee3d2d32b800af17/libraries/key-roots-client-api"
+      ]
+    },
+    "libraries/profiles-client-api": {
+      "publisher": "profiles",
+      "handle": "bafybeibvw7gcltezxgmsleszonilj6gi35yoeey4fdrny3aea5psppaptq",
+      "revision": "50c891eaa168a4ee1a57e1cc3625ec9bab7f3d3a",
+      "locations": [
+        "https://github.com/gofractally/profiles/tree/50c891eaa168a4ee1a57e1cc3625ec9bab7f3d3a/libraries/profiles-client-api"
+      ]
+    },
+    "libraries/psibase_app_keys": {
+      "publisher": "contacts",
+      "handle": "bafybeidazheyfdyqogczxwso2vmsg6q5gyzv3fbrlznjd5funjnko7ffzq",
+      "revision": "6ca392508f7874050b133939ee3d2d32b800af17",
+      "locations": [
+        "https://github.com/gofractally/contacts/tree/6ca392508f7874050b133939ee3d2d32b800af17/libraries/psibase_app_keys"
+      ]
+    },
+    "libraries/xfiles-client-api": {
+      "publisher": "ipfs",
+      "handle": "bafybeiaqqeflgfathqq62daky64jnie6jnqx4xwy7hp3f3ovqsczgfedwy",
+      "revision": "438949b575db9472e9f579616d5fb5f7041c41ef",
+      "locations": [
+        "https://github.com/gofractally/ipfs/tree/438949b575db9472e9f579616d5fb5f7041c41ef/libraries/xfiles-client-api"
+      ]
+    }
+  },
+  "libraries": {}
+}

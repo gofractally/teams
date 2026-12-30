@@ -43,7 +43,7 @@
 //! boxes (`host::app_decap`).
 
 pub mod badge;
-mod civility;
+use civility_client as civility;
 pub mod fold;
 mod github;
 mod legacy;
