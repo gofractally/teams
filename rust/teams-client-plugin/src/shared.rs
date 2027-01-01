@@ -3,7 +3,7 @@
 //! Held.files, grants or any write path from a replicated projection.
 
 use super::*;
-use pcp::{page::{cursor_of, key_of, Page}, Batch, Row};
+use pcp::{page::ScanPage, Batch, Row};
 use psibase_app_keys::sha256;
 
 const LABEL: &str = "personal";
@@ -147,14 +147,20 @@ async fn visit<R: Row + psio::pssz::PsszValidate<psio::Pssz>>(
     let mut after = prefix.to_vec();
     loop {
         let page = host::proxy()
-            .table_range(R::NAME.to_string(), Page::after(16, cursor_of(&after)))
+            .table_scan(
+                R::NAME.to_string(),
+                ScanPage {
+                    after: Some(after.clone()),
+                    ..ScanPage::first(16)
+                },
+            )
             .await?;
         check(user)?;
         if page.edges.is_empty() {
             return Ok(());
         }
         for edge in &page.edges {
-            let key = key_of(&edge.cursor)?;
+            let key = edge.cursor.clone();
             if key <= after {
                 return Err(Error::new("invalid personal row order"));
             }
